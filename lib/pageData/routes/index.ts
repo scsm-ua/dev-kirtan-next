@@ -1,5 +1,6 @@
 import { audioRoute } from '@/lib/pageData/routes/audio';
 import { audioSingerRoute } from '@/lib/pageData/routes/audioSinger';
+import { authorRoute } from '@/lib/pageData/routes/author';
 import { authorsRoute } from '@/lib/pageData/routes/authors';
 import { azRoute } from '@/lib/pageData/routes/az';
 import { bookListRoute } from '@/lib/pageData/routes/bookList';
@@ -19,6 +20,7 @@ export const SERVER_ROUTES: { [K in TRouteKind]: TServerRoute<K> } = {
   [ROUTE_KIND.CONTENTS]:     contentsRoute,
   [ROUTE_KIND.A_Z]:          azRoute,
   [ROUTE_KIND.AUTHORS]:      authorsRoute,
+  [ROUTE_KIND.AUTHOR]:       authorRoute,
   [ROUTE_KIND.SEARCH]:       searchRoute,
   [ROUTE_KIND.AUDIO]:        audioRoute,
   [ROUTE_KIND.AUDIO_SINGER]: audioSingerRoute,

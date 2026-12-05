@@ -31,8 +31,10 @@
     width: 100%;
   }
 
+  // A row, not a heading (was an h6; keeps its look).
   &__title {
     flex: 1;
+    font-size: 16px;
     font-weight: initial;
     line-height: 28px;
     margin: 0;

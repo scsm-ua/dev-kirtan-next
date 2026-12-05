@@ -34,7 +34,7 @@ registerPlugin({
     adapters.set(url, adapter);
     return adapter;
   },
-  getAction: (url) => ({ kind: 'link', href: url, label: 'Open' })
+  getAction: (url) => ({ kind: 'link', href: url, labelKey: 'PLAYER.OPEN_ON_SOUNDCLOUD' })
 });
 
 /**

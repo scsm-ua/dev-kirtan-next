@@ -31,6 +31,12 @@ function BookList({ bookId, booksMap, other = false }: Props) {
     <div className="BookList">
       <BookListKeyNav />
       <div className="Main__content BookList__content">
+        {/* No visible title in the design: the h1 is for screen readers and crawlers. */}
+        <h1 className="visually-hidden">
+          {other
+            ? translate(bookId, 'BOOK_LIST_PAGE.OTHER_SONGBOOKS').replace(/[.…\s]+$/, '')
+            : translate(bookId, 'BOOK_LIST_PAGE.SCHEMA.NAME')}
+        </h1>
         {other && (
           <div className="BookList__back">
             <PrevNextLink dir="prev" item={{ path: getSongbookPath(bookId), title: translate(bookId, 'BOOK_LIST_PAGE.BACK') }} />

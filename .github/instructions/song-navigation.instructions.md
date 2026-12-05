@@ -15,7 +15,7 @@ The prev/next song flow has **three independent input sources** that all converg
 | Keyboard hotkey | `other/hooks/useGlobalHotkeys.ts` dispatches `kirtan:prevSong` / `kirtan:nextSong` window events | `SwipeNav` listens, calls `navigate()` at once, then plays the circle animation once the new page is shown |
 | Visible buttons | `components/song/PrevNextNav/PrevNextLink.tsx` (plain `<a href>`) | Intercepted by the app router (`useAppRouter` click listener) |
 
-`PrevNextNav.tsx` is the container — it computes `prevNext` from `navMap` + `usePageQuery()` and passes it to both `PrevNextLink` and `SwipeNav`. **It does not listen for hotkey events** — that belongs in `SwipeNav` because the animation is owned there. Prev/next songs are prefetched by the router 1s after a song renders, so these navigations are usually instant. Never use `window.location.href` here; it would reload the document and stop the player.
+`PrevNextNav.tsx` is the container — it computes `prevNext` from `navMap` + `usePageQuery()` and passes it to both `PrevNextLink` and `SwipeNav`. In the static HTML (no query before hydration) it renders the links of the first listing in `navMap`, so crawlers can walk from song to song; the `?p=` listing applies after hydration. **It does not listen for hotkey events** — that belongs in `SwipeNav` because the animation is owned there. Prev/next songs are prefetched by the router 1s after a song renders, so these navigations are usually instant. Never use `window.location.href` here; it would reload the document and stop the player.
 
 ## Songs Listed Twice in the Contents
 
@@ -75,10 +75,10 @@ For the swipe flow, **navigation fires together with `flyOut`**, not after it. T
 
 Both use the `.SwipeNav` styles and `SHARED_STYLE`. The keyboard circle writes the `<NavRing>` SVG markup by hand.
 
-## Hooks-Rules Gotcha
+## Static HTML
 
-`PrevNextNav.tsx` has an early `return null` when `pageQuery` is not a string. Any new `useEffect`/`useState` calls must be placed **above** that return, or React will throw "change in the order of Hooks called."
+`PrevNextNav` must render its links on the server: never return `null` while `usePageQuery()` is `null`. `tests/build/pages.test.ts` checks that every song and markdown page links to its neighbours in the built HTML.
 
 ## Static Export Compatibility
 
-`next.config.ts` uses `output: 'export'` (fully static). All navigation code is `'use client'` and uses browser APIs (`window`, `localStorage`, `CustomEvent`, `requestAnimationFrame`) — never add server-side logic to this subsystem. Song views remount per page (keyed by path), so `SwipeNav` state resets on each navigation; read the current `?p=` via `usePageQuery()` (backed by `useAppLocation`), not `window.location` during render.
+`next.config.ts` uses `output: 'export'` (fully static). All navigation code is `'use client'` and uses browser APIs (`window`, `localStorage`, `CustomEvent`, `requestAnimationFrame`) only in effects and event handlers, because the components are also rendered at build time — never add server-side logic to this subsystem. Song views remount per page (keyed by path), so `SwipeNav` state resets on each navigation; read the current `?p=` via `usePageQuery()` (backed by `useAppLocation`), not `window.location` during render.

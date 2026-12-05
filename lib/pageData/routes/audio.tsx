@@ -7,11 +7,11 @@ import type { TServerRoute } from '@/lib/pageData/routes/types';
 
 /** All recordings of a book: `/<bookId>/audio/`. Only books with audio have it. */
 export const audioRoute: TServerRoute<'audio'> = {
-  jsonLd: ({ data: { book, tracks }, route }) => (
+  jsonLd: ({ data: { book, singers }, route }) => (
     <LdJsonAudio
       bookId={route.bookId}
       bookTitle={book.title_full_short || book.title}
-      tracks={tracks}
+      singers={singers}
     />
   ),
 
@@ -28,5 +28,5 @@ export const audioRoute: TServerRoute<'audio'> = {
 
   meta: ({ bookId }) => getAudioPageMeta({ params: Promise.resolve({ bookId }) }),
 
-  sitemap: { priority: 0.8 }
+  sitemap: true
 };

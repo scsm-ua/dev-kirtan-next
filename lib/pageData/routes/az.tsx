@@ -13,5 +13,5 @@ export const azRoute = defineRootPage(ROUTE_KIND.A_Z, {
   }),
   ldKey: 'A_Z_PAGE',
   meta: getAzPageMeta,
-  sitemap: { priority: 1 }
+  sitemap: true
 });

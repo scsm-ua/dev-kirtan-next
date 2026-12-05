@@ -7,7 +7,7 @@ import type { TPageKind } from '@/types/pageData';
  * (a hydration mismatch is a console error, which fails the test).
  */
 
-const KINDS: TPageKind[] = ['book-list', 'contents', 'a-z', 'authors', 'search', 'audio', 'audio-singer', 'song', 'page'];
+const KINDS: TPageKind[] = ['book-list', 'contents', 'a-z', 'authors', 'author', 'search', 'audio', 'audio-singer', 'song', 'page'];
 
 test.describe('first visit @mobile', () => {
   for (const kind of KINDS) {

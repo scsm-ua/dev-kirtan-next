@@ -21,7 +21,7 @@ const PAGE_PATH = '/test/page/';
 const [bookId] = getBookIds();
 
 /** A page with players `a`, `b`, `c` and the dock, which outlives the page. */
-function Page({ showPlayers = true }: { showPlayers?: boolean }) {
+function Page({ showPlayers = true, trackBookId = bookId }: { showPlayers?: boolean; trackBookId?: string }) {
   return (
     <>
       {showPlayers && (
@@ -33,7 +33,7 @@ function Page({ showPlayers = true }: { showPlayers?: boolean }) {
               source={{ type: FAKE_TYPE, url: fakeUrl(name) }}
               subtitle={`Subtitle ${name}`}
               title={trackTitle(name)}
-              trackInfo={{ bookId, pageType: 'playlist', singer: 'S', title: 'T' }}
+              trackInfo={{ bookId: trackBookId, pageType: 'playlist', singer: 'S', title: 'T' }}
             />
           ))}
         </PagePathContext.Provider>
@@ -84,6 +84,28 @@ describe('PlayerDock', () => {
     expect(inDock('.PlayerDock__marquee').textContent).toBe(`${trackTitle('b')} · Subtitle b`);
     expect(button('Pause')).toBeTruthy();
     expect(document.documentElement.classList.contains('has-player-dock')).toBe(true);
+  });
+
+  it.each(getBookIds())('names its controls in the language of the track: %s', (trackBookId) => {
+    const text = (key: string) => translate(trackBookId, `PLAYER.${key}`);
+    render(<Page trackBookId={trackBookId} />);
+    play('b');
+
+    const region = document.querySelector<HTMLElement>('.PlayerDock');
+    const labels = [...region.querySelectorAll('button, a')].map((el) => el.getAttribute('aria-label'));
+
+    expect(region.getAttribute('aria-label')).toBe(text('NOW_PLAYING'));
+    expect(region.querySelector('.PlayerDock__title').getAttribute('title')).toBe(text('SHOW_IN_LIST'));
+    expect(labels).toEqual([
+      text('OPEN_ON_SOUNDCLOUD'),
+      text('PREVIOUS_TRACK'),
+      text('BACK_SECONDS').replace('{seconds}', '5'),
+      text('PAUSE'),
+      text('FORWARD_SECONDS').replace('{seconds}', '5'),
+      text('NEXT_TRACK'),
+      text('CLOSE')
+    ]);
+    expect(labels.join()).not.toContain('{');
   });
 
   it('closes on X: stops the track and unmarks the page', () => {

@@ -59,15 +59,23 @@ function OtherTranslations({ bookId, children, disabled }: Props) {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
+  const label = getBookLangLabel(bookId);
+  const title = translate(bookId, 'SONG_PAGE.OTHER_TRANSLATIONS');
+
   return (
     <>
       <button
+        aria-haspopup="dialog"
+        // The code alone ("EN") says nothing aloud; it stays in the name, as it is the visible text.
+        aria-label={`${title} (${label})`}
         className="NoBorderButton OtherTranslations__button"
         disabled={disabled}
         onClick={() => setOpen(true)}
-        title={translate(bookId, 'SONG_PAGE.OTHER_TRANSLATIONS')}
+        title={title}
       >
-        <span className="OtherTranslations__label">{getBookLangLabel(bookId)}</span>
+        <span className="OtherTranslations__label">{label}</span>
+        {/* Shows that the code opens a list; not there when the song has no other book. */}
+        {!disabled && <span aria-hidden="true" className="OtherTranslations__chevron icon-chevron-right" />}
       </button>
 
       <AppModal header=" " isOpen={isOpen} onClose={() => setOpen(false)}>

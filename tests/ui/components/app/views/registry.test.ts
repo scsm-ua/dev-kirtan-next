@@ -32,7 +32,7 @@ const pagesOf = (kind: TPageData['kind']) => pages.filter((page) => page.kind ==
 describe('views registry', () => {
   it('covers a page of every kind', () => {
     expect([...new Set(pages.map((page) => page.kind))].sort()).toEqual(
-      ['a-z', 'audio', 'audio-singer', 'authors', 'book-list', 'contents', 'other', 'page', 'search', 'song']
+      ['a-z', 'audio', 'audio-singer', 'author', 'authors', 'book-list', 'contents', 'other', 'page', 'search', 'song']
     );
   });
 
@@ -85,6 +85,15 @@ describe('views registry', () => {
 
       expect(singerPages.map((page) => getChrome(page).itemId)).toEqual(
         singerPages.map((page) => page.route.singerId)
+      );
+    });
+
+    it('tracks every author page as its own item', () => {
+      const authorPages = pagesOf('author') as Array<Extract<TPageData, { kind: 'author' }>>;
+
+      expect(authorPages.length).toBeGreaterThan(1);
+      expect(authorPages.map((page) => getChrome(page))).toEqual(
+        authorPages.map((page) => ({ bookId: page.route.bookId, itemId: page.route.authorId, pageType: 'author' }))
       );
     });
 

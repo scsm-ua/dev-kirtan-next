@@ -18,7 +18,7 @@ type TRootRoute = { bookId: string; kind: TRootKind };
 type TOptions<K extends TRootKind> = {
   /** Data of the page; all server work is done here. */
   data(bookId: string, book: TBookDescription): TPageDataOf<K>['data'];
-  /** Translations key of the JSON-LD (`<key>.SCHEMA.*`); without it the page has none. */
+  /** Translations key of the JSON-LD (`<key>.SCHEMA.NAME`); without it the page has none. */
   ldKey?: TLdJsonPageKey;
   meta(props: BookListPageProps): Promise<Partial<Metadata>>;
   sitemap?: TServerRoute<K>['sitemap'];

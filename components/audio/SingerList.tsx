@@ -26,12 +26,12 @@ type Props = {
 };
 
 /** Real toggle on the open page; elsewhere a link that opens the page and starts its first track. */
-function RowPlay({ href, isActive }: { href: string; isActive: boolean }) {
-  if (isActive) return <PlayerSyncToggle className="SingerList__play" />;
+function RowPlay({ bookId, href, isActive }: { bookId: string; href: string; isActive: boolean }) {
+  if (isActive) return <PlayerSyncToggle bookId={bookId} className="SingerList__play" />;
 
   return (
     <a
-      aria-label="Play"
+      aria-label={translate(bookId, 'PLAYER.PLAY')}
       className="PlayToggle SingerList__play"
       href={`${href}?${AUTOPLAY_PARAM}=1`}
       rel="nofollow"
@@ -58,7 +58,7 @@ function SingerList({ bookId, singers, selectedId }: Props) {
   const list = (
       <ul className="SingerList__list">
         <li className={classNames('SingerList__item', isAllActive && 'SingerList__item--active')}>
-          <RowPlay href={allHref} isActive={isAllActive} />
+          <RowPlay bookId={bookId} href={allHref} isActive={isAllActive} />
           <a
             aria-current={isAllActive ? 'page' : undefined}
             className={classNames('SingerList__link', isAllActive && 'SingerList__link--active')}
@@ -82,7 +82,7 @@ function SingerList({ bookId, singers, selectedId }: Props) {
               )}
               key={singer.id}
             >
-              <RowPlay href={href} isActive={isActive} />
+              <RowPlay bookId={bookId} href={href} isActive={isActive} />
               <a
                 aria-current={isActive ? 'page' : undefined}
                 className={classNames('SingerList__link', isActive && 'SingerList__link--active')}

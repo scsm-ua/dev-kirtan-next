@@ -1,9 +1,10 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { listRoutes, loadPageData } from '@/lib/pageData';
+import { translate } from '@/other/i18n';
 import { getRoutePath } from '@/other/router/routes';
 import { collectReactErrors, renderApp, stubBrowserApis } from '@/tests/helpers/app';
-import { getBookIds } from '@/tests/helpers/books';
+import { getAuthorIds, getBookIds } from '@/tests/helpers/books';
 
 import type { TPageData } from '@/types/pageData';
 
@@ -24,13 +25,17 @@ type TReport = {
   pageCount: number;
   // Author links with a `#section-…` anchor that the anchor rule looked at.
   authorAnchorCount: number;
+  // Song pages whose author line leads to the page of an author.
+  authorPageLinkCount: number;
   reactErrors: string[];
   emptyViews: string[];
   landmarks: string[];
   headings: string[];
+  audioHeadings: string[];
   duplicateIds: string[];
   brokenLinks: string[];
   missingAnchors: string[];
+  authorLinks: string[];
   unnamedControls: string[];
   imagesWithoutAlt: string[];
 };
@@ -38,8 +43,8 @@ type TReport = {
 /** Ids on the authors page of a book: targets of the author links of its songs. */
 const authorSections = new Map<string, Set<string>>();
 
-/** Per book: how many author links with an anchor were checked. Filled as the books are swept. */
-const authorAnchorCounts = new Map<string, number>();
+/** Per book: on how many song pages the author line led to the page of an author. Filled as the books are swept. */
+const authorPageLinkCounts = new Map<string, number>();
 
 /** Same-origin links of the document as `[path, hash]`. */
 function getInternalLinks(): Array<[string, string]> {
@@ -74,7 +79,10 @@ function inspectView(page: TPageData, report: TReport): void {
   const { errors, restore } = collectReactErrors();
   const view = renderApp(page);
 
-  const add = (rule: Exclude<keyof TReport, 'pageCount' | 'authorAnchorCount'>, problems: string[]) =>
+  const add = (
+    rule: Exclude<keyof TReport, 'pageCount' | 'authorAnchorCount' | 'authorPageLinkCount'>,
+    problems: string[]
+  ) =>
     report[rule].push(...[...new Set(problems)].map((problem) => `${path}: ${problem}`));
 
   const main = document.querySelector('main.Main');
@@ -85,6 +93,13 @@ function inspectView(page: TPageData, report: TReport): void {
   const h1 = document.querySelectorAll('h1');
   if (h1.length > 1) add('headings', [`${h1.length} <h1>`]);
   if ([...h1].some((heading) => !heading.textContent.trim())) add('headings', ['empty <h1>']);
+  if (page.kind === 'audio' || page.kind === 'audio-singer') {
+    const expected =
+      page.kind === 'audio-singer' ? page.data.selected.name : translate(bookId, 'AUDIO_PAGE.LINK_FULL_TITLE');
+    const heading = [...h1].map((el) => el.textContent).join(' | ');
+
+    if (heading !== expected) add('audioHeadings', [`<h1> "${heading}"`]);
+  }
 
   const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
   const openDuplicates = getOpenDuplicateIds(page);
@@ -96,6 +111,14 @@ function inspectView(page: TPageData, report: TReport): void {
     'brokenLinks',
     links.filter(([linkPath]) => !appPaths.has(linkPath)).map(([linkPath]) => linkPath)
   );
+  if (page.kind === 'song' && page.data.authorId) {
+    const authorPath = `/${bookId}/authors/${page.data.authorId}/`;
+    const authorLinks = [...document.querySelectorAll('.SongHeader__author a')].map((link) => link.getAttribute('href'));
+
+    // A song without author lines has nothing to link: its author is only in the metadata.
+    if (authorLinks.length > 0) report.authorPageLinkCount++;
+    add('authorLinks', authorLinks.filter((href) => href !== authorPath));
+  }
   const authorAnchors = links.filter(([linkPath, hash]) => hash && linkPath === `/${bookId}/authors/`);
   report.authorAnchorCount += authorAnchors.length;
   add(
@@ -126,13 +149,16 @@ describe.each(getBookIds())('views of %s', (bookId) => {
   const report: TReport = {
     pageCount: 0,
     authorAnchorCount: 0,
+    authorPageLinkCount: 0,
     reactErrors: [],
     emptyViews: [],
     landmarks: [],
     headings: [],
+    audioHeadings: [],
     duplicateIds: [],
     brokenLinks: [],
     missingAnchors: [],
+    authorLinks: [],
     unnamedControls: [],
     imagesWithoutAlt: []
   };
@@ -146,7 +172,7 @@ describe.each(getBookIds())('views of %s', (bookId) => {
       inspectView(await loadPageData(route), report);
       report.pageCount++;
     }
-    authorAnchorCounts.set(bookId, report.authorAnchorCount);
+    authorPageLinkCounts.set(bookId, report.authorPageLinkCount);
     // The biggest books take several seconds, more with coverage or on a CI runner.
   }, 120_000);
 
@@ -167,6 +193,10 @@ describe.each(getBookIds())('views of %s', (bookId) => {
     expect(report.headings).toEqual([]);
   });
 
+  it('has the name of the singer as the <h1> of a singer page, and the page title on the audio page', () => {
+    expect(report.audioHeadings).toEqual([]);
+  });
+
   it('has no element id twice on a page (same-named contents groups aside, T8)', () => {
     expect(report.duplicateIds).toEqual([]);
   });
@@ -182,6 +212,10 @@ describe.each(getBookIds())('views of %s', (bookId) => {
     expect(report.missingAnchors).toEqual([]);
   });
 
+  it('links the author line of a song to the page of its author, when the author has one', () => {
+    expect(report.authorLinks).toEqual([]);
+  });
+
   it('gives every link and button a name', () => {
     expect(report.unnamedControls).toEqual([]);
   });
@@ -192,11 +226,11 @@ describe.each(getBookIds())('views of %s', (bookId) => {
 });
 
 // Runs after the sweeps above (same file, in order).
-describe('the author anchor rule', () => {
-  it('had author links with an anchor to check in some book', () => {
-    const checked = [...authorAnchorCounts.values()].reduce((sum, count) => sum + count, 0);
+describe('the author link rule', () => {
+  it('had author lines that lead to an author page in every book with author pages, and in no other', () => {
+    const withLinks = [...authorPageLinkCounts].filter(([, count]) => count > 0).map(([bookId]) => bookId);
 
-    expect(authorAnchorCounts.size).toBe(getBookIds().length);
-    expect(checked).toBeGreaterThan(0);
+    expect(authorPageLinkCounts.size).toBe(getBookIds().length);
+    expect(withLinks).toEqual(getBookIds().filter((bookId) => getAuthorIds(bookId).length > 0));
   });
 });

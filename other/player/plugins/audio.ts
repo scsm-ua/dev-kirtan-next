@@ -122,5 +122,5 @@ export const audioPlugin: TPlayerSourcePlugin = {
   type: 'audio',
   match: (url) => /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)([?#]|$)/i.test(url),
   createAdapter: (url, events) => new AudioAdapter(url, events),
-  getAction: (url) => ({ kind: 'download', href: url, label: 'Download' })
+  getAction: (url) => ({ kind: 'download', href: url, labelKey: 'PLAYER.DOWNLOAD' })
 };

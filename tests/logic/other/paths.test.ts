@@ -4,6 +4,8 @@ import {
   getAbsoluteUrl,
   getAudioSingerPage,
   getAudioSingerPath,
+  getAuthorPage,
+  getAuthorPath,
   getSongbookPagePath,
   getSongbookPath,
   getSongPath,
@@ -32,13 +34,15 @@ describe('songbook paths', () => {
     [getSongbookPagePath('en', SONGBOOK_PAGE.A_Z), '/en/a-z/'],
     [getSongbookPagePath('en-pe', SONGBOOK_PAGE.CONTENTS), '/en-pe/contents/'],
     [getAudioSingerPath('en', 'some-singer'), '/en/audio/some-singer/'],
+    [getAuthorPath('en', 'some-author'), '/en/authors/some-author/'],
     [getSongPath('en', 'some-song'), '/en/some-song/']
   ])('%s', (actual, expected) => {
     expect(actual).toBe(expected);
   });
 
-  it('builds the singer sub-path without slashes around it', () => {
+  it('builds the singer and the author sub-paths without slashes around them', () => {
     expect(getAudioSingerPage('some-singer')).toBe('audio/some-singer');
+    expect(getAuthorPage('some-author')).toBe('authors/some-author');
   });
 });
 

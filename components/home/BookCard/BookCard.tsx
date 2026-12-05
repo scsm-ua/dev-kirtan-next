@@ -59,7 +59,7 @@ function BookCard({ bookDescription, showHidden = false }: Props) {
       </div>
 
       <div className="BookCard__info">
-        <h4 className="BookCard__title">{title}</h4>
+        <div className="BookCard__title">{title}</div>
         <div className="ellipsis BookCard__subtitle">{subtitle}</div>
 
         <div className="BookCard__count">

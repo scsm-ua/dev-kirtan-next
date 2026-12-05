@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import {
-  AUTHORS,
   CREATOR,
   KEYWORDS,
   PUBLISHER
@@ -9,12 +8,12 @@ import {
 import { SITE } from '@/other/constants';
 
 /**
- *
+ * No `authors`: a list of songwriters on every page is noise. A song page
+ * names its own author (`lib/content/song/meta.ts`).
  */
 export function getCommonMeta(): Partial<Metadata> {
   return {
     applicationName: SITE.NAME,
-    authors: AUTHORS,
     creator: CREATOR,
     keywords: KEYWORDS,
     metadataBase: new URL(SITE.ORIGIN),

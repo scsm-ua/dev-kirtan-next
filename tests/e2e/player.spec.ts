@@ -7,7 +7,8 @@ import type { Page } from '@playwright/test';
  * survives client navigation, and a playlist moves on by itself.
  */
 
-const dock = (page: Page) => page.locator('.PlayerDock[aria-label="Now playing"]');
+// By class, not by label: the labels of the player are in the language of the book of the track.
+const dock = (page: Page) => page.locator('.PlayerDock[role="region"]');
 const position = (page: Page) => dock(page).locator('.PlayerDock__time').first();
 
 /** Seconds shown as `m:ss`. */
@@ -21,7 +22,7 @@ test('playback goes on while the reader moves to other pages', async ({ page }) 
   const isSameDocument = await markDocument(page);
   await expect(dock(page)).toHaveAttribute('inert');
 
-  await page.locator('.AudioList button[aria-label="Play"]').first().click();
+  await page.locator('.AudioList button.PlayToggle').first().click();
 
   await expect(dock(page)).not.toHaveAttribute('inert');
   await expect.poll(async () => toSeconds(await position(page).innerText())).toBeGreaterThan(0);
@@ -42,7 +43,7 @@ test('a playlist plays the next recording when one ends', async ({ page }) => {
   await waitForApp(page);
   const widgets = page.locator('main .PlayerWidget');
 
-  await widgets.nth(0).locator('button[aria-label="Play"]').click();
+  await widgets.nth(0).locator('button.PlayToggle').click();
   await expect(widgets.nth(0)).toHaveClass(/PlayerWidget--playing/);
   const firstTitle = await dock(page).locator('.PlayerDock__name').innerText();
 
@@ -59,7 +60,7 @@ test.describe('the dock moves through the recordings of the page', () => {
   // The default sort is by first line, the order of the data.
   const labels = (data: ReturnType<typeof singer>) => data.data.tracks.map((track) => track.label);
   const transport = (page: Page, name: 'Previous track' | 'Next track') =>
-    dock(page).locator(`button[aria-label="${name}"]`);
+    dock(page).locator('.PlayerDock__transport > button')[name === 'Next track' ? 'last' : 'first']();
 
   test('next and previous follow the order of the list', async ({ page }) => {
     const data = singer();
@@ -68,7 +69,7 @@ test.describe('the dock moves through the recordings of the page', () => {
     await waitForApp(page);
     const widgets = page.locator('main .PlayerWidget');
 
-    await widgets.nth(1).locator('button[aria-label="Play"]').click();
+    await widgets.nth(1).locator('button.PlayToggle').click();
     await expect(dock(page).locator('.PlayerDock__name')).toHaveText(second);
 
     await transport(page, 'Next track').click();
@@ -93,7 +94,7 @@ test.describe('the dock moves through the recordings of the page', () => {
     await expect(dock(page).locator('.PlayerDock__name')).toHaveText(labels(data)[count - 1]);
 
     // The end of the list.
-    await widgets.nth(count - 2).locator('button[aria-label="Play"]').click();
+    await widgets.nth(count - 2).locator('button.PlayToggle').click();
     await expect(transport(page, 'Next track')).toBeEnabled();
     await transport(page, 'Next track').click();
     await expect(dock(page).locator('.PlayerDock__name')).toHaveText(labels(data)[count - 1]);
@@ -104,7 +105,7 @@ test.describe('the dock moves through the recordings of the page', () => {
     await expect(widgets.nth(0)).toHaveClass(/PlayerWidget--playing/);
     await expect(dock(page).locator('.PlayerDock__name')).toHaveText(first);
 
-    await widgets.nth(count - 1).locator('button[aria-label="Play"]').click();
+    await widgets.nth(count - 1).locator('button.PlayToggle').click();
     await expect(widgets.nth(count - 1)).toHaveClass(/PlayerWidget--playing/);
     await page.evaluate(() => (window as unknown as { __sc: { finish: () => void } }).__sc.finish());
     await expect(widgets.nth(0)).toHaveClass(/PlayerWidget--playing/);
@@ -118,7 +119,7 @@ test.describe('the dock moves through the recordings of the page', () => {
     await waitForApp(page);
     const isSameDocument = await markDocument(page);
 
-    await page.locator('main .PlayerWidget').nth(1).locator('button[aria-label="Play"]').click();
+    await page.locator('main .PlayerWidget').nth(1).locator('button.PlayToggle').click();
     await expect(dock(page).locator('.PlayerDock__name')).toHaveText(second);
 
     await page.keyboard.press('c');
@@ -153,7 +154,7 @@ test.describe('the dock moves through the recordings of the page', () => {
 
     // By title, then play the second recording.
     await sortOption(1).click();
-    await page.locator('main .PlayerWidget').nth(1).locator('button[aria-label="Play"]').click();
+    await page.locator('main .PlayerWidget').nth(1).locator('button.PlayToggle').click();
     await expect(dock(page).locator('.PlayerDock__name')).toHaveText(second);
 
     // All recordings: another playlist with the same track. It is shown as playing there.
@@ -182,10 +183,10 @@ test('closing the dock stops the playback', async ({ page }) => {
 
   await page.goto(pathOf(song));
   await waitForApp(page);
-  await page.locator('.AudioList button[aria-label="Play"]').first().click();
+  await page.locator('.AudioList button.PlayToggle').first().click();
   await expect(dock(page)).not.toHaveAttribute('inert');
 
-  await dock(page).locator('button[aria-label="Close player"]').click();
+  await dock(page).locator('.PlayerDock__close').click();
 
   await expect(dock(page)).toHaveAttribute('inert');
   await expect(page.locator('.AudioList .PlayerWidget').first()).not.toHaveClass(/PlayerWidget--playing/);
@@ -209,7 +210,7 @@ test.describe('the footer next to the dock', () => {
 
     await page.goto(pathOf(song));
     await waitForApp(page);
-    await page.locator('.AudioList button[aria-label="Play"]').first().click();
+    await page.locator('.AudioList button.PlayToggle').first().click();
     await expect(dock(page)).not.toHaveAttribute('inert');
     await page.keyboard.press('c');
     await expect(page).toHaveURL(`/${song.route.bookId}/contents/`);
@@ -234,7 +235,7 @@ test.describe('the footer next to the dock', () => {
     expect(position).toBeGreaterThan(0);
 
     // Without the dock the footer is the bottom bar again; the page stays where it was.
-    await dock(page).locator('button[aria-label="Close player"]').click();
+    await dock(page).locator('.PlayerDock__close').click();
     await expect(dock(page)).toHaveAttribute('inert');
     await expect.poll(async () => (await box(page, footer(page))).bottom).toBe(height);
     expect(await scrollTop(page)).toBeLessThanOrEqual(position);

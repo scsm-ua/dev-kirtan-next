@@ -25,7 +25,7 @@ function AZView({ extras, page }: TViewProps<'a-z'>) {
           <Pills items={items} />
         </div>
 
-        <AZ bookId={bookId} contents={groups} hasAudio={hasAudio} shortcuts={book.shortcuts ?? []} />
+        <AZ bookId={bookId} contents={groups} hasAudio={hasAudio} hasAuthors={!book.no_authors_page} shortcuts={book.shortcuts ?? []} />
       </div>
 
       {extras}

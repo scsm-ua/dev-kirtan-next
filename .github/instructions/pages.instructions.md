@@ -70,7 +70,67 @@ registries branches on `ITEM_TYPE`.
   emitted as `/data/<bookId>/<slug>.json` for client navigation.
 - `other/metadata/getContentMeta.ts` is the matching `generateMetadata`
   dispatcher (`handler.load → handler.getMeta`). The page implementation is
-  `lib/content/page/meta.ts`: title/description come from `page.meta.title`.
+  `lib/content/page/meta.ts` (the About page follows the same rules):
+  - **`<title>`** = `{meta.title} – {Book} | Kirtan Site`; the site name is left
+    out when the title is longer than 60 characters with it. `og:title` is
+    `{meta.title} – {Book}`.
+  - **Description** (`getPageDescription`) = the beginning of the page text as
+    plain words, at most 155 characters, cut at a whole word with `…`. The
+    text starts after the first heading (what stands above it is an
+    invocation); headings, tables, styles and tags are left out. Blocks
+    (paragraphs, list items) are joined with a space, and with ` — ` after a
+    block that ends without punctuation. A page without text is described by
+    its title.
+  - **JSON-LD** (`LdJsonPage`): `WebPage` and `Article` carry the description
+    of the head (`head.description` of the page data).
+- The song implementation is `lib/content/song/meta.ts`, with the name helpers
+  in `other/metadata/helpers/getSongPageTitle.ts`. Its rules:
+  - **`<title>`** = `{First line} | Kirtan Site` (`getSongTitleTag`): the first
+    line with a capital letter, without the comma or hyphen a verse line may
+    end with. The site name is left out when the result is longer than 60
+    characters. No song title, author or subtitle: the title is the `<h1>`.
+    The first line is unique inside a book, so the titles are too. A legacy
+    edition that keeps its own pages in search (`is_legacy` without
+    `canonical_to`) names itself instead of the site.
+  - **`og:title` / `twitter:title`** = title, author, subtitle
+    (`getSongPageTitle`).
+  - **Author** in the head (`author` meta, keywords, description, `og:title`) is
+    `getSongAuthor`: `meta.author`, else the first author line, nobody for
+    `no-author`. Never print `song.author[0]` there directly: it is a display
+    text ("by …").
+  - **Description** (`getDescription`) is built from the sentence parts
+    `SONG_PAGE.META_DESCRIPTION.*` of `source/translations.json`: the first
+    line, then a list of what the song really has (lyrics, translation,
+    word-by-word, audio). The title (when it is not the first line again), what
+    the item is and by whom, the singers of the recordings and the book are
+    added in this order while the text stays inside 155 characters; an author
+    who does not fit is left out and the kind stays. The singers follow the
+    audio (`…, audio recordings: A, B.`), each once, in the order of the page;
+    when not all fit, the first ones are named and `…` ends the list. The
+    singers come before the book, so a description with singers can have no
+    book. A new language needs all parts.
+  - **Type of a song** (`lib/songTypes.ts`): `source/song-types.json` lists, by
+    type, the slugs of the items that are not songs (today `pranam-mantra`: the
+    praṇām mantras to the teachers; `prayer`: the other Vandanā prayers, the
+    Hare Kṛṣṇa mahāmantra and the Pañcha Tattva mantra). Each type is an object
+    `slug → { title }`; the title is only a note for the reader (from the `en`
+    book, or the first book in site order that has the song) and the code does
+    not use it. A slug is the same in every book, so one
+    file covers all books; a slug that is not listed is a `song`. The type
+    chooses the word of the description (`META_DESCRIPTION.SONG` / `SONG_BY`,
+    `PRANAM_MANTRA` / `PRANAM_MANTRA_BY`, `PRAYER` / `PRAYER_BY`). A new type: add its list to the
+    file, and its two parts to every language and to the schema
+    (`translations-schema.instructions.md`).
+  - **JSON-LD** (`LdJsonSong`): `name` is the plain title; `alternateName` holds
+    the first lines and the spellings without diacritics (`getPlainSpelling`).
+    `composer` and `lyricist` are the `Person` of the author page, with its
+    URL, when the author has a page; otherwise the name alone. A recording
+    (`MusicRecording` under `audio`) is named `{title} – {singer}`.
+  - **Author line** (`SongHeader`): a link to the page of the author. The song
+    loader puts the id of that page into the page data (`authorId` of
+    `TSongData`, from `getSongAuthor` and `source/authors.json`); without an id
+    the line is plain text. Rules: "Author pages" in
+    `app-routes.instructions.md`.
 
 ## Rendering
 
@@ -79,6 +139,7 @@ registries branches on `ITEM_TYPE`.
   and the export builder so both render identically. Do not add a second parser.
 - The markdown is rendered at build time in `lib/pageData/routes/item.tsx` and shipped as
   `page.data.page.bodyHtml`, so the client bundle has no markdown parser.
+- Every markdown page has one `<h1>`: the `# ` heading of its text, or, when the text has none, `meta.title` as a `visually-hidden` `<h1>` that `PageView` adds.
 - `components/page/PageView/PageView.tsx` renders `bodyHtml` inside the same white
   panel songs use — it reuses `.SongText` (imports `SongText.scss`) and wraps the
   markdown in a `.PageMarkdown` container (`dangerouslySetInnerHTML`; input is
@@ -129,7 +190,7 @@ entry like any other page.
   participate automatically.
 - Page-number search (`lib/search.ts` `getPagesList`) already iterates every
   item's `pages`, so pages appear there.
-- `app/sitemap.ts` maps every content item by id, so pages are included.
+- `app/sitemap.ts` lists every content item through the `sitemap` rule of the `item` route object, so pages are included (a markdown page is always its own canonical; a `(hidden)` item is left out).
 
 ## Export (`withPages`)
 

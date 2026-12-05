@@ -172,7 +172,7 @@ describe('SeekBar', () => {
     });
 
     it('shows "loading" only while loading', () => {
-      render(<SeekBar duration={null} loading position={0} />);
+      render(<SeekBar duration={null} label="Song" loading position={0} />);
       expect(screen.getByRole('slider').classList.contains('SeekBar--loading')).toBe(true);
     });
   });

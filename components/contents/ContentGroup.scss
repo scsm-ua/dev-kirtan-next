@@ -24,9 +24,11 @@
     }
   }
 
+  // An h2 (group name) with the look of the body text.
   &__title {
     position: relative;
     z-index: 1;
+    font-size: 16px;
     font-weight: 300;
     line-height: 28px;
     max-width: 80%;

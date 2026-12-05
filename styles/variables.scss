@@ -67,7 +67,7 @@ $sidebar-media: '(min-width: #{$bp-sidebar}px) and (max-height: #{$bp-sidebar-ma
   --page-text-color: var(--darker-gray);
   --title-color: var(--dark);
   --shadow-color: rgba(56, 55, 142, 0.15);
-  --link-color: #1e80f3;
+  --link-color: #1769d6; // 5.2 : 1 on white, 5.0 : 1 on the beige background
 
   /* Reusable pill / round-button states */
   --btn-bg: rgba(0, 0, 0, 0.06);

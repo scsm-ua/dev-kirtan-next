@@ -3,7 +3,8 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import sitemap from '@/app/sitemap';
 import { getSingers } from '@/lib/audio';
 import { getSongbookPath } from '@/other/paths';
-import { getBooksMap, getItems } from '@/tests/helpers/books';
+import { getAuthorIds, getBooksMap, getCanonicalBookId, getItems } from '@/tests/helpers/books';
+import { findSong } from '@/tests/helpers/cases';
 
 // As in `next build`: lib/ caches the contents of the books.
 vi.stubEnv('NODE_ENV', 'production');
@@ -22,28 +23,45 @@ describe('sitemap', async () => {
     expect(urls.filter((url) => !url.startsWith(ORIGIN) || !url.endsWith('/'))).toEqual([]);
   });
 
-  it('gives every entry a priority and a change frequency', () => {
-    const incomplete = entries.filter(
-      (entry) => !(entry.priority > 0 && entry.priority <= 1) || !entry.changeFrequency
-    );
-
-    expect(incomplete.map((entry) => entry.url)).toEqual([]);
+  it('gives an entry nothing but its URL: search engines ignore priority and change frequency', () => {
+    expect(entries.filter((entry) => Object.keys(entry).join() !== 'url')).toEqual([]);
   });
 
-  it.each(visibleBookIds)('has the root pages, the audio pages and every item of %s', (bookId) => {
+  /** Items of a book that search engines should find under their own address. */
+  const getListedItems = (bookId: string) =>
+    getItems(bookId).filter(
+      (item) =>
+        !item.title.includes('(hidden)') &&
+        (item.type !== 'song' || getCanonicalBookId(bookId, item.id) === bookId)
+    );
+
+  it.each(visibleBookIds)('has exactly the root pages, the author pages, the audio pages and the canonical items of %s', (bookId) => {
     const singers = getSingers(bookId);
     const expected = [
       `/${bookId}/`,
-      `/${bookId}/other/`,
       `/${bookId}/contents/`,
       `/${bookId}/a-z/`,
       `/${bookId}/authors/`,
+      ...getAuthorIds(bookId).map((authorId) => `/${bookId}/authors/${authorId}/`),
       ...(singers.length ? [`/${bookId}/audio/`] : []),
       ...singers.map((singer) => `/${bookId}/audio/${singer.id}/`),
-      ...getItems(bookId).map((item) => `/${bookId}/${item.id}/`)
+      ...getListedItems(bookId).map((item) => `/${bookId}/${item.id}/`)
     ];
+    const listed = [...paths].filter((path) => path.startsWith(`/${bookId}/`));
 
-    expect(expected.filter((path) => !paths.has(path))).toEqual([]);
+    expect(listed.sort()).toEqual([...new Set(expected)].sort());
+  });
+
+  it('leaves out the songs whose canonical page is in another book, and the (hidden) items', () => {
+    const canonicalElsewhere = findSong('canonical-in-another-book');
+    const hiddenItems = visibleBookIds.flatMap((bookId) =>
+      getItems(bookId)
+        .filter((item) => item.title.includes('(hidden)'))
+        .map((item) => `/${bookId}/${item.id}/`)
+    );
+
+    expect(paths.has(`/${canonicalElsewhere.bookId}/${canonicalElsewhere.slug}/`)).toBe(false);
+    expect(hiddenItems.filter((path) => paths.has(path))).toEqual([]);
   });
 
   it('has no pages from hidden books', () => {
@@ -55,9 +73,9 @@ describe('sitemap', async () => {
       .toEqual([]);
   });
 
-  it('has no search, export or analyze pages', () => {
+  it('has no search, other, export or analyze pages', () => {
     const unwanted = [...paths].filter(
-      (path) => /^\/[^/]+\/(search|export|analyze)\/$/.test(path)
+      (path) => /^\/[^/]+\/(search|other|export|analyze)\/$/.test(path)
     );
 
     expect(unwanted).toEqual([]);

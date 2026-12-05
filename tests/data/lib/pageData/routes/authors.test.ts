@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { getAuthorsData } from '@/lib/pageData/routes/authors';
 import { translate } from '@/other/i18n';
-import { getBookIds, readBookFile } from '@/tests/helpers/books';
+import { getAuthorIdByName, getAuthorIds, getBookIds, readBookFile } from '@/tests/helpers/books';
 import { findSong } from '@/tests/helpers/cases';
 
 import type { TItem } from '@/tests/helpers/books';
@@ -25,6 +25,17 @@ describe.each(getBookIds())('getAuthorsData of %s', (bookId) => {
 
     expect(groups.map((group) => group.name)).toEqual(named.map((group) => group.name));
     expect(groups.map(result)).toEqual(named.map((group) => shown(group.items)));
+  });
+
+  it('gives a group the id of its author, when the author has a page', () => {
+    const ids = groups.map((group) => group.authorId);
+
+    expect(ids).toEqual(groups.map((group) => getAuthorIdByName(bookId, group.name)));
+    // Every author page of the book is reached from the all-authors page.
+    expect([...new Set(ids.filter(Boolean))].sort()).toEqual(getAuthorIds(bookId).sort());
+    // Page data is plain JSON: no key without a value.
+    expect(groups.filter((group) => 'authorId' in group && !group.authorId)).toEqual([]);
+    expect(unknown ?? {}).not.toHaveProperty('authorId');
   });
 
   it('puts the songs without an author into a separate named group', () => {

@@ -28,8 +28,8 @@
     "is_legacy": {
       "show_micro_thumbnail_on_main": true
     },
-    "hidden": false
-    
+    "hidden": false,
+    "canonical_to": "en"
   },
   "en-pe": {
     "repository": "git+https://github.com/scsm-ua/kirtan-guide-pocket-edition.git",
@@ -39,6 +39,7 @@
   },
   "ru-kdm": {
     "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ru-kd-morning.git#morning-short",
-    "hidden": true
+    "hidden": true,
+    "no_authors_page": true
   }
 }

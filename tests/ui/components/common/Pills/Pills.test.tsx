@@ -31,7 +31,7 @@ describe.each(getBookIds())('Pills on the A–Z page of %s', (bookId) => {
     const { getAllByRole } = render(
       <>
         <Pills items={letters.map((title) => ({ title }))} />
-        <AZ bookId={bookId} contents={groups} hasAudio={hasAudio} shortcuts={book.shortcuts ?? []} />
+        <AZ bookId={bookId} contents={groups} hasAudio={hasAudio} hasAuthors={!book.no_authors_page} shortcuts={book.shortcuts ?? []} />
       </>
     );
     const buttons = getAllByRole('button');

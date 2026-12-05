@@ -9,7 +9,8 @@ type Props = {
   position: number;
   duration: number | null;
   loading?: boolean;
-  label?: string;
+  /** Accessible name: the track title, or a translated fallback. */
+  label: string;
   readOnly?: boolean;
   onSeek?: (seconds: number) => void;
 };
@@ -23,7 +24,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 /**
  * Pointer-captured custom slider. Dragging past the left edge clamps to 0.
  */
-function SeekBar({ position, duration, loading, label = 'Seek', readOnly, onSeek }: Props) {
+function SeekBar({ position, duration, loading, label, readOnly, onSeek }: Props) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);

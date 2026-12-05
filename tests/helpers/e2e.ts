@@ -270,9 +270,15 @@ export function findPage<K extends TPageKind>(
   throw new Error(`No ${kind} page in the build covers "${description}".`);
 }
 
-/** Path of a page, e.g. `/en/contents/`. */
+/**
+ * Path of a page, e.g. `/en/contents/`: its own address, from its data URL.
+ * Not `head.canonical`: a song of a `canonical_to` book names another book there.
+ */
 export function pathOf(page: TPageData): string {
-  return page.head.canonical;
+  return dataUrlOf(page)
+    .replace(/^\/data/, '')
+    .replace(/\.json$/, '/')
+    .replace(/\/index\/$/, '/');
 }
 
 /** Previous and next item of a song (for its first page number). */

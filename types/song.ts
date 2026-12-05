@@ -27,6 +27,8 @@ export type TSong = {
   hasLongVerses: boolean;
   meta: {
     author?: string;
+    // `1`: the song has no author; its author lines are a note, not a name.
+    'no-author'?: 1;
     first_line: string;
     alt_first_lines?: string | string[];
     page?: string | string[];

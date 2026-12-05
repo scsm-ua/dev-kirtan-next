@@ -40,7 +40,7 @@ function OtherBooksCard({ bookId, bookIds, count }: Props) {
                 </div>
               </div>
               <div className="BookCard__info">
-                <h4 aria-hidden="true" className="BookCard__title BookCard__title--empty" />
+                <div aria-hidden="true" className="BookCard__title BookCard__title--empty" />
                 <div className="ellipsis BookCard__subtitle">{subtitle}</div>
                 <div className="BookCard__count">{count}</div>
               </div>

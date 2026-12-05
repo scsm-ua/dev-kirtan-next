@@ -14,6 +14,8 @@ import { translate } from '@/other/i18n';
 type Props = {
   bookId: string;
   bookTitle: string;
+  /** The description of the head. */
+  description: string;
   slug: string;
   title: string;
 };
@@ -21,7 +23,7 @@ type Props = {
 /**
  * JSON-LD for a markdown `page` item: WebPage + Article + breadcrumb.
  */
-function LdJsonPage({ bookId, bookTitle, slug, title }: Props) {
+function LdJsonPage({ bookId, bookTitle, description, slug, title }: Props) {
   const locale = getBookLocale(bookId);
   const url = getAbsoluteUrl(getSongPath(bookId, slug));
 
@@ -35,7 +37,7 @@ function LdJsonPage({ bookId, bookTitle, slug, title }: Props) {
         url: url,
         name: title,
         inLanguage: locale,
-        description: title,
+        description,
         breadcrumb: {
           '@id': url + '#breadcrumb'
         },
@@ -75,6 +77,7 @@ function LdJsonPage({ bookId, bookTitle, slug, title }: Props) {
         '@type': 'Article',
         '@id': url + '#article',
         headline: title,
+        description,
         url: url,
         inLanguage: locale,
         isPartOf: {

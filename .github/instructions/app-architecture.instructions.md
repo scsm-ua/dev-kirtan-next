@@ -37,14 +37,14 @@ Because all three come from `loadPageData`, the first render and a client naviga
 ## Page data contract — `types/pageData.ts`
 
 ```ts
-TRoute      // what to load: { kind, bookId, slug? | singerId? }; songs and markdown pages share kind 'item'
+TRoute      // what to load: { kind, bookId, slug? | singerId? | authorId? }; songs and markdown pages share kind 'item'
 TPageData   // what was loaded: { build, kind, route, head, data }, discriminated by kind
 ```
 
 | Field | Meaning |
 |---|---|
 | `build` | `getBuildId()` = `<commit>@<builtTime>` (`other/router/buildId.ts`). The client rejects data from another build. |
-| `kind` | `book-list`, `other`, `contents`, `a-z`, `authors`, `search`, `audio`, `audio-singer`, `song`, `page` |
+| `kind` | `book-list`, `other`, `contents`, `a-z`, `authors`, `author`, `search`, `audio`, `audio-singer`, `song`, `page` |
 | `route` | The route it answers. Narrowed per kind, e.g. a song has `route.slug`. |
 | `head` | `title`, `description`, `canonical`: what the client applies to `<head>` after navigation. Taken from the same `other/metadata/*` builders as `generateMetadata`. |
 | `data` | The view's props: `TIndexData`, `TSongData`, `TPageItemData`, … |
@@ -159,7 +159,7 @@ Full description: `offline-mode.instructions.md` (worker strategies, book job, s
 |---|---|
 | `/<book>/analyze/`, `/<book>/export/` | Admin views. They use `Layout` or their own layout, not `AppDocument`; export must stay component-free. |
 | `/test/**`, `/shell/` | Dev playgrounds / offline fallback |
-| 404 (`global-not-found.tsx`) | Static; also redirects legacy `.html` URLs |
+| 404 (`global-not-found.tsx`) | Static, rendered on the server for the default book and switched to the reader's book in the browser; also redirects legacy `.html` URLs (details: `app-routes.instructions.md`) |
 | `/<book>/<slug>.html` | Postbuild meta-refresh redirects |
 
 ## Development (`pnpm dev`)

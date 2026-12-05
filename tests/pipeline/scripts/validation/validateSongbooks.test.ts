@@ -35,7 +35,13 @@ describe('validateSongbooks', () => {
 
     validateSongbooks(['en', 'ru'], {
       en: BOOK,
-      ru: { ...BOOK, hidden: true, is_legacy: { show_micro_thumbnail_on_main: true }, shortcuts }
+      ru: {
+        ...BOOK,
+        hidden: true,
+        is_legacy: { show_micro_thumbnail_on_main: true },
+        no_authors_page: true,
+        shortcuts
+      }
     });
 
     expect(process.exit).not.toHaveBeenCalled();
@@ -58,6 +64,10 @@ describe('validateSongbooks', () => {
 
   it('rejects a value of the wrong type', () => {
     expectFailure(['en'], { en: { ...BOOK, songsCount: '5' } });
+  });
+
+  it('rejects an invalid no_authors_page value', () => {
+    expectFailure(['en'], { en: { ...BOOK, no_authors_page: 'true' } });
   });
 
   it('rejects an invalid is_legacy value', () => {

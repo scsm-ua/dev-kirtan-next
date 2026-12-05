@@ -27,7 +27,7 @@ export type TLoaded<K extends TRouteKind> =
 /**
  * Build side of one route kind (Node only). Everything the build knows about
  * the route is here: which pages exist, their metadata, data, JSON-LD and
- * sitemap entry.
+ * sitemap flag.
  */
 export type TServerRoute<K extends TRouteKind> = {
   /** JSON-LD of the static HTML. */
@@ -38,6 +38,9 @@ export type TServerRoute<K extends TRouteKind> = {
   load(route: TRouteOf<K>, book: TBookDescription): Promise<TLoaded<K> | null>;
   /** Next metadata; the client head is cut from it. */
   meta(route: TRouteOf<K>): Promise<Partial<Metadata>>;
-  /** Sitemap entry; without it the page is not in the sitemap. */
-  sitemap?: { freq?: 'weekly' | 'monthly'; priority: number };
+  /**
+   * Whether the page is in the sitemap: a flag, or a rule per route. Only an
+   * indexable page that is its own canonical may be listed.
+   */
+  sitemap?: boolean | ((route: TRouteOf<K>) => boolean);
 };

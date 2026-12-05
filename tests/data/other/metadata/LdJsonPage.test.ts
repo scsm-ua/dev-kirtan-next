@@ -6,7 +6,13 @@ import { findBrokenReferences, getNode, readLdJson } from '@/tests/helpers/ldJso
 
 describe('LdJsonPage', () => {
   const graph = readLdJson(
-    LdJsonPage({ bookId: 'ua', bookTitle: 'Book Title', slug: 'about', title: 'About <the> book' })
+    LdJsonPage({
+      bookId: 'ua',
+      bookTitle: 'Book Title',
+      description: 'What the page <says>',
+      slug: 'about',
+      title: 'About <the> book'
+    })
   )['@graph'];
   const url = getAbsoluteUrl('/ua/about/');
 
@@ -15,10 +21,16 @@ describe('LdJsonPage', () => {
   });
 
   it('describes the page and its article in the book locale', () => {
-    expect(getNode(graph, 'WebPage')).toMatchObject({ '@id': url, name: 'About <the> book', inLanguage: 'uk' });
+    expect(getNode(graph, 'WebPage')).toMatchObject({
+      '@id': url,
+      name: 'About <the> book',
+      description: 'What the page <says>',
+      inLanguage: 'uk'
+    });
     expect(getNode(graph, 'Article')).toMatchObject({
       '@id': `${url}#article`,
       headline: 'About <the> book',
+      description: 'What the page <says>',
       inLanguage: 'uk'
     });
   });
@@ -34,7 +46,13 @@ describe('LdJsonPage', () => {
   });
 
   it('cannot close the script element it is written into', () => {
-    const element = LdJsonPage({ bookId: 'ua', bookTitle: 'Book', slug: 'about', title: '</script>' });
+    const element = LdJsonPage({
+      bookId: 'ua',
+      bookTitle: 'Book',
+      description: '</script>',
+      slug: 'about',
+      title: '</script>'
+    });
     const { __html } = (element.props as { dangerouslySetInnerHTML: { __html: string } }).dangerouslySetInnerHTML;
 
     expect(__html).not.toContain('<');

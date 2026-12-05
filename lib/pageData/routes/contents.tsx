@@ -13,5 +13,5 @@ export const contentsRoute = defineRootPage(ROUTE_KIND.CONTENTS, {
   }),
   ldKey: 'CONTENTS_PAGE',
   meta: getContentsPageMeta,
-  sitemap: { priority: 1 }
+  sitemap: true
 });

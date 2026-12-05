@@ -11,9 +11,11 @@ Deliver a better and more future-proof user experience with a modern front-end s
 Follows the standard Next.js layout (App Router). The additions are:
 
 - `./source` — inputs consumed by the build pipeline. Two files are committed as the source of truth:
-  - `songbooks.json` — `slug → git repo URL` map of songbook packages. A value can also be an object with a `repository` URL plus per-book settings (e.g. `shortcuts`, `audio.filter.by_title` — person ids; only audio tracks with these titles are kept for the book). Settings are merged into the book info at build time and override matching package fields; other package fields are retained. `is_legacy` marks books for the app's “other” list and can include `show_micro_thumbnail_on_main` to show that book's cover in the root-page “other” button. The key order of this file is the book order on the site (`sort_order` from the package is ignored).
+  - `songbooks.json` — `slug → git repo URL` map of songbook packages. A value can also be an object with a `repository` URL plus per-book settings (e.g. `shortcuts`, `audio.filter.by_title` — person ids; only audio tracks with these titles are kept for the book). Settings are merged into the book info at build time and override matching package fields; other package fields are retained. `is_legacy` marks books for the app's “other” list and can include `show_micro_thumbnail_on_main` to show that book's cover in the root-page “other” button. `canonical_to: "<bookId>"` is for an older print of another book: a song page of this book names the page with the same slug in that book as its canonical URL (and leaves the sitemap) when that book has the song; the named book must exist, be visible and have no `canonical_to` itself. `hidden` books are `noindex` everywhere. `no_authors_page: true` is for a book whose author lines are not names of authors: the book gets no author pages and no all-authors page, and is left out of `authors.json` (below). The key order of this file is the book order on the site (`sort_order` from the package is ignored).
   - `resources.json` — `slug → git repo URL` for the shared resources package (audio metadata, persons).
   - `translations.json` — site i18n strings.
+  - `song-types.json` — slugs of the song items that are not songs, by type (today `pranam-mantra` and `prayer`). Each type is `{ "<slug>": { "title": "<title>" } }`; the title is only a note for the reader (from the `en` book, or the first book in site order that has the song) and the code does not use it. Edited by hand; the same slug is the same item in every book. Used for the page description (`lib/songTypes.ts`).
+  - `authors.json` — the id of every author: `{ "<slug>": [{ "<bookId>": "<name as the book writes it>" }, …] }`. A book knows an author only by a name in its own spelling; the slug is the same in every book and is the id of the author page. Written by `generate-authors-json` and edited by hand, see [Authors](#authors). Read through `lib/authors.ts`.
 
   The following files under `./source` are **generated / fetched** at build time (do not edit manually):
   - `telegraph-pages.json` — fetched from [`scsm-ua/kirtan-mate`](https://github.com/scsm-ua/kirtan-mate/blob/main/data/telegraph-pages.json) by `install:fetch`.
@@ -28,7 +30,8 @@ Follows the standard Next.js layout (App Router). The additions are:
   - `shared/prepareSharedResources.js` — reads the installed shared-resources package and writes `./source/books/resources.json`.
   - `processSrc.js` — iterates `songbooks.json`, invokes `copySongbook` + generates helper files.
   - `songbookInfo.js` — builds the merged info of one book (package `songbook.json` + `source/songbooks.json` settings + song count); also gives the repo URLs to `installShared.js`.
-  - `validate.js`, `validation/` — schema validation of songbooks and translations.
+  - `createAuthorsMap.js` — keeps `source/authors.json` in step with the books (`generate-authors-json`, run by hand).
+  - `validate.js`, `validation/` — schema validation of songbooks, translations and `authors.json`.
   - `postbuild.js` — writes `.nojekyll` into `out/` after `next build`.
 
 Each songbook folder under `./source/books/<slug>/` gets these generated helper files:
@@ -40,6 +43,38 @@ Each songbook folder under `./source/books/<slug>/` gets these generated helper 
 `./source/books/songbooks.json` holds the merged info of all songbooks: the package's `songbook.json` (title, subtitle, sort order…), the per-book settings from `./source/songbooks.json` (without `repository`) and `songsCount`. The app reads it only through `lib/books.ts`.
 
 The main book list shows regular books and the current book first, even when the current book is hidden; books marked `is_legacy` are listed at `/<bookId>/other/`. The link to that page appears only when at least one visible book has `is_legacy` set. Other hidden books are excluded from the lists and the translations popup. In the song translations popup, books marked `is_legacy` follow other books with a double separator between visible groups.
+
+## Authors
+
+`source/authors.json` joins the spellings of an author's name across the books under one slug:
+
+```json
+{
+  "srila-rupa-goswami-prabhu": [
+    { "en": "Śrīla Rūpa Goswāmī Prabhu" },
+    { "ru": "Ш́рӣла Рӯпа Госва̄мӣ" },
+    { "lv": "Šrīla Rūpa Gosvāmī" }
+  ]
+}
+```
+
+One entry is one person, and a book spells a person in one way: an entry has at most one pair per book. `pnpm run validation` fails on a second name of one author in a book (the script adds such a pair when a book writes a person in two ways) — fix the name in the songbook. Run the script after a songbook adds, removes or respells an author:
+
+```sh
+pnpm run install:post-fetch       # the script reads source/books/
+pnpm run generate-authors-json
+```
+
+What a run does, over the books in site order (books with `no_authors_page` are left out):
+
+- A pair that is in the file and still used by its book stays where it is. The script never moves a pair and never renames a slug: a slug is a public URL.
+- A name without a pair is added: to the author that already has the same plain spelling (`Kālidās` and `Kalidas`); otherwise to the author that the other books give to its songs (one vote per song and book; the first author needs more than half of the votes); otherwise under a new slug made from the name.
+- A pair whose book no longer has the name is removed, and a slug left without pairs with it.
+- It prints what it added and removed, and which additions need a look: the votes were split (under 80% for the first author), or a new slug was made from a Cyrillic name.
+
+Then edit the file by hand where the script could not know better, and commit it. To join two entries, move the pairs of one under the slug of the other and delete the empty one. To rename a slug, rename the key, but only before the pages of that author are published. A second run keeps these edits.
+
+A name that is missing in the file does not fail the build: that author has no page until the script is run. `pnpm test` fails in that case (`tests/data/lib/authors.test.ts`): every named author of every book has exactly one pair, and the file has no pair that the books do not use.
 
 ## Build pipeline
 
@@ -76,7 +111,8 @@ Full sequence: `install:fetch` → `install:post-fetch` → `validation` → `ne
 | `postbuild` | Writes `.nojekyll` into `./out` (runs automatically after `build`). |
 | `install:fetch` | Phase 1. Installs all songbook + resources git packages into `./shared` and fetches `telegraph-pages.json`. |
 | `install:post-fetch` | Phase 2. Builds each songbook package in `./shared` and copies + processes the jsons into `./source/books/`. |
-| `validation` | Validate the generated songbooks and `translations.json` against JSON schemas. Requires `install:post-fetch` to have run first. |
+| `validation` | Validate the generated songbooks, `translations.json` and `authors.json` against JSON schemas. Requires `install:post-fetch` to have run first. |
+| `generate-authors-json` | Update `source/authors.json` from the current books, see [Authors](#authors). Requires `install:post-fetch` to have run first. Not part of the build. |
 | `lint` | ESLint. |
 | `type-check` | `tsc --noEmit`. |
 | `test` | Unit, data and component tests (Vitest), once. |

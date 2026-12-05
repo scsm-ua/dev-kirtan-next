@@ -279,6 +279,6 @@ describe('audio plugin', () => {
   });
 
   it('offers the file as a download', () => {
-    expect(audioPlugin.getAction(URL_A)).toEqual({ kind: 'download', href: URL_A, label: 'Download' });
+    expect(audioPlugin.getAction(URL_A)).toEqual({ kind: 'download', href: URL_A, labelKey: 'PLAYER.DOWNLOAD' });
   });
 });

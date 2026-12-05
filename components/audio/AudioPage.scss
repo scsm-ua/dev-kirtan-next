@@ -25,6 +25,11 @@
       right: 0;
       border-bottom: 0.5px solid var(--border-color);
     }
+
+    // The name of a singer is a title, not a group name: no line through it.
+    &--singer::after {
+      content: none;
+    }
   }
 
   &__singer {
@@ -39,5 +44,16 @@
     text-align: center;
     text-transform: uppercase;
     background-color: var(--main-bg-color);
+
+    // <h1> of a singer page.
+    &--name {
+      max-width: none;
+      padding: 16px var(--side-padding);
+      font-size: 22px;
+      font-weight: 700;
+      text-transform: none;
+      color: var(--title-color);
+      background-color: transparent;
+    }
   }
 }

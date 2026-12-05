@@ -10,7 +10,7 @@ import {
 } from '@/lib/pageData';
 import { getBuildId } from '@/other/router/buildId';
 import { getRouteDataUrl, ROUTE_KINDS } from '@/other/router/routes';
-import { getBookIds, getItems } from '@/tests/helpers/books';
+import { getAuthorIds, getBookIds, getBooksMap, getItems } from '@/tests/helpers/books';
 
 import type { TRoute } from '@/types/pageData';
 
@@ -33,10 +33,16 @@ describe.each(getBookIds())('routes of %s', (bookId) => {
       { kind: 'other', bookId },
       { kind: 'contents', bookId },
       { kind: 'a-z', bookId },
-      { kind: 'authors', bookId },
+      ...(getBooksMap()[bookId].no_authors_page ? [] : [{ kind: 'authors', bookId }]),
       { kind: 'search', bookId },
       ...slugs.map((slug) => ({ kind: 'item', bookId, slug }))
     ]);
+  });
+
+  it('lists a page per author, apart from the all-authors page', () => {
+    const expected = getAuthorIds(bookId).map((authorId): TRoute => ({ kind: 'author', bookId, authorId }));
+
+    expect([...listRoutes(bookId, 'authors')].sort(byUrl)).toEqual(expected.sort(byUrl));
   });
 
   it('lists the audio page and a page per singer', () => {
@@ -57,7 +63,7 @@ describe.each(getBookIds())('routes of %s', (bookId) => {
 
     const kinds = [...new Set(routes.map((route) => route.kind))];
 
-    expect([...routes].sort(byUrl)).toEqual([...listRoutes(bookId, ''), ...listRoutes(bookId, 'audio')].sort(byUrl));
+    expect([...routes].sort(byUrl)).toEqual([...listRoutes(bookId, ''), ...listRoutes(bookId, 'authors'), ...listRoutes(bookId, 'audio')].sort(byUrl));
     expect(kinds).toEqual(ROUTE_KINDS.filter((kind) => kinds.includes(kind)));
     expect(listRoutes(bookId, 'no-such-folder')).toEqual([]);
     expect(new Set(urls).size).toBe(urls.length);

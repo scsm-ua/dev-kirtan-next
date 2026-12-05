@@ -1,20 +1,19 @@
 import { getAbsoluteUrl, getSongbookPagePath, getSongbookPath } from '@/other/paths';
+import { getBookDescriptionById } from '@/lib/books';
 import { getBookLocale } from '@/other/helpers';
+import { getPageDescription } from '@/other/metadata/helpers/getPageDescription';
 import { getSiteGraphNodes } from '@/other/metadata/helpers/getSiteGraphNodes';
 import { SITE } from '@/other/constants';
 import { translate } from '@/other/i18n';
 
 import type { TSongbookPage } from '@/other/paths';
 
-/** Groups of `source/translations.json` that have `SCHEMA.NAME` and `SCHEMA.DESCRIPTION`. */
+/** Groups of `source/translations.json` that have `SCHEMA.NAME` and `HEAD.DESCRIPTION`. */
 export type TLdJsonPageKey =
   | 'A_Z_PAGE'
-  | 'AUDIO_PAGE'
   | 'AUTHORS_PAGE'
   | 'BOOK_LIST_PAGE'
-  | 'CONTENTS_PAGE'
-  | 'NOT_FOUND_PAGE'
-  | 'SEARCH_PAGE';
+  | 'CONTENTS_PAGE';
 
 /**/
 type Props = {
@@ -24,16 +23,18 @@ type Props = {
 };
 
 /**
- *
+ * JSON-LD of an index page: `CollectionPage` with the description of the
+ * head (`getPageDescription`) and a `BreadcrumbList` (book → page; the book
+ * root has none). The listed songs are not repeated here: an `ItemList` of
+ * plain links gives no search feature and only doubles the HTML list.
  */
 function LdJson({ bookId, pageKey, page }: Props) {
   const language = getBookLocale(bookId);
-  const url = getAbsoluteUrl(
-    page ? getSongbookPagePath(bookId, page) : getSongbookPath(bookId)
-  );
+  const rootUrl = getAbsoluteUrl(getSongbookPath(bookId));
+  const url = page ? getAbsoluteUrl(getSongbookPagePath(bookId, page)) : rootUrl;
 
   const title = translate(bookId, pageKey + '.SCHEMA.NAME');
-  const description = translate(bookId, pageKey + '.SCHEMA.DESCRIPTION');
+  const description = getPageDescription(bookId, pageKey + '.HEAD.DESCRIPTION');
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -46,10 +47,32 @@ function LdJson({ bookId, pageKey, page }: Props) {
         name: title,
         description: description,
         inLanguage: language,
+        ...(page && { breadcrumb: { '@id': url + '#breadcrumb' } }),
         isPartOf: {
           '@id': SITE.ORIGIN + '#website'
         }
-      }
+      },
+      ...(page
+        ? [
+            {
+              '@type': 'BreadcrumbList',
+              '@id': url + '#breadcrumb',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: getBookDescriptionById(bookId).title,
+                  item: rootUrl
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: translate(bookId, pageKey + '.LINK_FULL_TITLE')
+                }
+              ]
+            }
+          ]
+        : [])
     ]
   };
 

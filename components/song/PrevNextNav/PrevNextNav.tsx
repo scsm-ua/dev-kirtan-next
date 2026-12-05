@@ -18,11 +18,9 @@ type Props = {
 function PrevNextNav({ navMap }: Props) {
   const pageQuery = usePageQuery();
 
-  const prevNext: TNavItems =
-    (typeof pageQuery === 'string' && (navMap[pageQuery] || Object.values(navMap)[0])) ||
-    {} as any;
-
-  if (typeof pageQuery !== 'string') return null;
+  // The static HTML has no query: it links to the neighbours of the first
+  // listing, so crawlers can walk from song to song. `?p=` applies after hydration.
+  const prevNext: TNavItems = (pageQuery && navMap[pageQuery]) || Object.values(navMap)[0] || { prev: undefined, next: undefined };
 
   return (
     <nav aria-label="Previous / next song" className="PrevNextNav">

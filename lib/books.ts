@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'path';
 
+import { getContentItemBySlug } from '@/lib/contents';
 import { FILES, PATH } from '@/other/constants';
+import { getBookLocale } from '@/other/helpers';
+import { ITEM_TYPE } from '@/types/common';
 import type { TBookDescription, TBooksMap } from '@/types/book';
 
 let booksMap: TBooksMap | undefined;
@@ -43,4 +46,80 @@ export function getFirstBookId(): string {
  */
 export function getBookDescriptionById(id: string): TBookDescription {
   return getBooksMap()[id];
+}
+
+/** A hidden book is `noindex` and never a canonical or hreflang target. */
+export function isHiddenBook(bookId: string): boolean {
+  return !!getBooksMap()[bookId]?.hidden;
+}
+
+/** A legacy edition: visible, listed on `/<bookId>/other/`. */
+export function isLegacyBook(bookId: string): boolean {
+  return !!getBooksMap()[bookId]?.is_legacy;
+}
+
+/** Without author pages: the book has the `no_authors_page` setting. */
+export function hasAuthorPages(bookId: string): boolean {
+  const book = getBooksMap()[bookId];
+  return !!book && !book.no_authors_page;
+}
+
+/**
+ * The primary book of a locale (`en`, `uk`, …): its first book in site order
+ * that is neither legacy nor hidden. `undefined` when the locale has none.
+ */
+export function getPrimaryBookId(locale: string): string | undefined {
+  return getBookIdList().find(
+    (bookId) => getBookLocale(bookId) === locale && !isLegacyBook(bookId) && !isHiddenBook(bookId)
+  );
+}
+
+/**/
+export function isPrimaryBook(bookId: string): boolean {
+  return getPrimaryBookId(getBookLocale(bookId)) === bookId;
+}
+
+/**
+ * The book whose page is the canonical one for a song of `bookId`: the book
+ * named by the `canonical_to` setting when it has a song with the same slug,
+ * otherwise `bookId` itself. Only songs follow the setting.
+ */
+export function getCanonicalBookId(bookId: string, slug: string): string {
+  const target = getBooksMap()[bookId]?.canonical_to;
+
+  return target && !isHiddenBook(target) && hasSong(bookId, slug) && hasSong(target, slug)
+    ? target
+    : bookId;
+}
+
+/**
+ * The hreflang targets of a song: one book per locale. The primary book when
+ * it has the song, otherwise the first other visible book of the locale, in
+ * site order, whose page of the song is its own canonical. Never a hidden book.
+ */
+export function getSongBooksByLocale(slug: string): Record<string, string> {
+  const visible = getBookIdList().filter((bookId) => !isHiddenBook(bookId));
+  const ordered = [
+    ...visible.filter(isPrimaryBook),
+    ...visible.filter((bookId) => !isPrimaryBook(bookId))
+  ];
+
+  const byLocale: Record<string, string> = {};
+
+  for (const bookId of ordered) {
+    const locale = getBookLocale(bookId);
+    if (locale in byLocale) continue;
+
+    if (hasSong(bookId, slug) && getCanonicalBookId(bookId, slug) === bookId) {
+      byLocale[locale] = bookId;
+    }
+  }
+
+  return byLocale;
+}
+
+/** Items built before the `type` discriminator existed are songs. */
+function hasSong(bookId: string, slug: string): boolean {
+  const item = getBooksMap()[bookId] && getContentItemBySlug(bookId, slug);
+  return !!item && (item.type ?? ITEM_TYPE.SONG) === ITEM_TYPE.SONG;
 }

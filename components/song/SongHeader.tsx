@@ -1,25 +1,27 @@
 import './SongHeader.scss';
 import { Fragment, type ReactNode } from 'react';
 import PlayerSyncToggle from '@/components/player/PlayerSyncToggle';
-import { getSongbookPagePath, SONGBOOK_PAGE } from '@/other/paths';
+import { getAuthorPath } from '@/other/paths';
 import { groupLines, processTranslationLines } from '@/other/utils';
 import type { TSong } from '@/types/song';
 
 /**/
 type Props = {
+  /** Id of the author's page in this book, when the author has one. */
+  authorId?: string;
   bookId: string;
   song: TSong;
 };
 
 /**
- *
+ * Titles and the author line of a song. The author line is a link to the page
+ * of the author (`/en/authors/<authorId>/`); plain text when the author has no
+ * page.
  */
-function SongHeader({ bookId, song }: Props) {
-  const { author, meta, subtitle, title, word_by_word } = song;
+function SongHeader({ authorId, bookId, song }: Props) {
+  const { author, subtitle, title, word_by_word } = song;
 
-  const authorHref =
-    getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS) +
-    (meta.author ? `#section-${meta.author}` : '');
+  const authorHref = authorId && getAuthorPath(bookId, authorId);
 
   const hasAudio = song.resources?.audio?.length > 0;
 
@@ -30,7 +32,7 @@ function SongHeader({ bookId, song }: Props) {
           {groupLines(title).map((group, index) => (
             <div key={index}>
               {hasAudio && index === 0 && (
-                <PlayerSyncToggle className="SongHeader__play" />
+                <PlayerSyncToggle bookId={bookId} className="SongHeader__play" />
               )}
               {renderLines(group)}
             </div>
@@ -48,9 +50,10 @@ function SongHeader({ bookId, song }: Props) {
 
       {groupLines(author || []).map((group, index) => (
         <div className="SongHeader__author" key={index}>
-          {renderLines(group, (line) => (
-            <a href={authorHref} rel="author">{line}</a>
-          ))}
+          {renderLines(
+            group,
+            authorHref ? (line) => <a href={authorHref} rel="author">{line}</a> : undefined
+          )}
         </div>
       ))}
     </section>

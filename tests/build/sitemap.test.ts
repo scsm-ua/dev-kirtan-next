@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { getRoutePath } from '@/other/router/routes';
-import { getBookIds, getBooksMap } from '@/tests/helpers/books';
+import { getBookIds, getBooksMap, getItems } from '@/tests/helpers/books';
 import { getSongbookPath } from '@/other/paths';
 import {
   listSiteFiles,
@@ -46,16 +46,42 @@ describe('sitemap.xml', () => {
     expect(problems).toEqual([]);
   });
 
-  it('lists every indexed app page of visible books only', () => {
+  it('lists every indexed app page of visible books that is its own canonical, and no (hidden) item', () => {
+    const hiddenItems = new Set(
+      getBookIds().flatMap((bookId) =>
+        getItems(bookId)
+          .filter((item) => item.title.includes('(hidden)'))
+          .map((item) => `/${bookId}/${item.id}/`)
+      )
+    );
+
     const expected = getBookIds()
       .filter((bookId) => !getBooksMap()[bookId].hidden)
       .flatMap((bookId) => listSiteFiles(`data/${bookId}`))
       .filter((file) => !file.endsWith('/bundle.json'))
       .map((file) => readJsonFile<TPageData>(file))
-      .filter((page) => page.kind !== 'search')
-      .map((page) => ORIGIN + getRoutePath(page.route));
+      .filter((page) => page.kind !== 'search' && page.kind !== 'other')
+      .filter((page) => page.head.canonical === getRoutePath(page.route))
+      .map((page) => getRoutePath(page.route))
+      .filter((path) => !hiddenItems.has(path))
+      .map((path) => ORIGIN + path);
 
     expect([...urls].sort()).toEqual(expected.sort());
+  });
+
+  it('lists no page that asks not to be indexed', () => {
+    // The test build is `noindex` everywhere; the policy of each page is checked in pages.test.ts.
+    if (!IS_PRODUCTION) return;
+
+    const noindex = urls.filter((url) =>
+      /<meta name="robots" content="noindex/.test(readSiteFile(resolveSitePath(new URL(url).pathname)))
+    );
+
+    expect(noindex).toEqual([]);
+  });
+
+  it('has only addresses: no priority and no change frequency', () => {
+    expect(sitemap).not.toMatch(/<priority>|<changefreq>/);
   });
 
 });
@@ -78,8 +104,9 @@ describe('robots.txt', () => {
     expect(urls.filter((url) => isDisallowed(new URL(url).pathname))).toEqual([]);
     expect(isDisallowed('/data/en/index.json')).toBe(true);
     expect(isDisallowed('/shell/')).toBe(true);
+    // Also a hidden book: crawlers have to read its `noindex`.
     for (const bookId of getBookIds()) {
-      expect(isDisallowed(getSongbookPath(bookId)), bookId).toBe(!!getBooksMap()[bookId].hidden);
+      expect(isDisallowed(getSongbookPath(bookId)), bookId).toBe(false);
     }
   });
 });

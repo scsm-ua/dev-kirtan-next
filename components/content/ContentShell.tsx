@@ -2,6 +2,7 @@ import './ContentPage.scss';
 import PageNumber from '@/components/song/PageNumber/PageNumber';
 import PrevNextNav from '@/components/song/PrevNextNav/PrevNextNav';
 import { translate } from '@/other/i18n';
+import { getSongbookPagePath, SONGBOOK_PAGE } from '@/other/paths';
 
 import type { ReactNode } from 'react';
 import type { TNavItemsMap } from '@/types/song';
@@ -40,7 +41,15 @@ function ContentShell({
           <header className="ContentPage__header">
             <section className="ContentPage__top">
               <div className="ContentPage__info">
-                <p className="ContentPage__book">{bookTitle}</p>
+                {/* The visible breadcrumb: the book line opens the contents of the book. */}
+                <p className="ContentPage__book">
+                  <a
+                    className="ContentPage__bookLink"
+                    href={getSongbookPagePath(bookId, SONGBOOK_PAGE.CONTENTS)}
+                  >
+                    {bookTitle}
+                  </a>
+                </p>
 
                 <PageNumber
                   bookId={bookId}

@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 
 import AudioView from '@/components/app/views/AudioView';
+import AuthorView from '@/components/app/views/AuthorView';
 import AuthorsView from '@/components/app/views/AuthorsView';
 import AZView from '@/components/app/views/AZView';
 import BookListView from '@/components/app/views/BookListView';
@@ -53,6 +54,14 @@ const VIEWS: { [K in TPageKind]: TViewEntry<K> } = {
   [ROUTE_KIND.CONTENTS]: { View: ContentsView },
   [ROUTE_KIND.A_Z]: { View: AZView },
   [ROUTE_KIND.AUTHORS]: { View: AuthorsView },
+  [ROUTE_KIND.AUTHOR]: {
+    View: AuthorView,
+    chrome: ({ route }) => ({
+      bookId: route.bookId,
+      itemId: route.authorId,
+      pageType: ROUTE_KIND.AUTHOR
+    })
+  },
   [ROUTE_KIND.SEARCH]: { View: SearchView },
   [ROUTE_KIND.AUDIO]: { View: AudioView },
   [ROUTE_KIND.AUDIO_SINGER]: {

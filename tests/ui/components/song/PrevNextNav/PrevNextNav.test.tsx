@@ -33,8 +33,21 @@ function expected(page: string) {
 }
 
 describe('PrevNextNav', () => {
-  it('renders nothing in the static HTML (no query before hydration)', () => {
-    expect(renderToString(<PrevNextNav navMap={navMap} />)).toBe('');
+  it('links to the neighbours of the first page in the static HTML (no query before hydration)', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<PrevNextNav navMap={navMap} />);
+
+    expect(shownLinks(container)).toEqual(expected(pages[0]));
+  });
+
+  it('switches from the static HTML to the page in ?p= on hydration', () => {
+    const container = document.body.appendChild(document.createElement('div'));
+    container.innerHTML = renderToString(<PrevNextNav navMap={navMap} />);
+    openPath(`/?p=${encodeURIComponent(pages[1])}`);
+
+    render(<PrevNextNav navMap={navMap} />, { container, hydrate: true });
+
+    expect(shownLinks(container)).toEqual(expected(pages[1]));
   });
 
   it('is a named navigation landmark', () => {

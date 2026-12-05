@@ -4,6 +4,7 @@ const TRANSLATION_VALIDATION_SCHEMA = {
   required: [
     'A_Z_PAGE',
     'AUDIO_PAGE',
+    'AUTHOR_PAGE',
     'AUTHORS_PAGE',
     'BOOK_LIST_PAGE',
     'FOOTER',
@@ -14,6 +15,7 @@ const TRANSLATION_VALIDATION_SCHEMA = {
     'DISPLAY_MODE_MENU',
     // 'i18n',
     'META',
+    'PLAYER',
     'OFFLINE'
   ],
   properties: {
@@ -35,12 +37,9 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         SCHEMA: {
           type: 'object',
           additionalProperties: false,
-          required: ['NAME', 'DESCRIPTION'],
+          required: ['NAME'],
           properties: {
             NAME: {
-              type: 'string'
-            },
-            DESCRIPTION: {
               type: 'string'
             }
           }
@@ -53,8 +52,17 @@ const TRANSLATION_VALIDATION_SCHEMA = {
     AUDIO_PAGE: {
       type: 'object',
       additionalProperties: false,
-      required: ['SCHEMA', 'LINK_FULL_TITLE', 'SHOW_FIRST_LINES', 'SHOW_TITLES', 'SHOW_SHUFFLE', 'ALL_RECORDINGS', 'SHOW_ALL'],
+      required: ['HEAD', 'SCHEMA', 'LINK_FULL_TITLE', 'SHOW_FIRST_LINES', 'SHOW_TITLES', 'SHOW_SHUFFLE', 'ALL_RECORDINGS', 'SHOW_ALL'],
       properties: {
+        HEAD: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['SINGER_TITLE', 'SINGER_DESCRIPTION'],
+          properties: {
+            SINGER_TITLE: { type: 'string' },
+            SINGER_DESCRIPTION: { type: 'string' }
+          }
+        },
         SCHEMA: {
           type: 'object',
           additionalProperties: false,
@@ -76,6 +84,23 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         SHOW_ALL: { type: 'string' }
       }
     },
+    AUTHOR_PAGE: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['HEAD', 'ALL_AUTHORS'],
+      properties: {
+        HEAD: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['TITLE', 'DESCRIPTION'],
+          properties: {
+            TITLE: { type: 'string' },
+            DESCRIPTION: { type: 'string' }
+          }
+        },
+        ALL_AUTHORS: { type: 'string' }
+      }
+    },
     AUTHORS_PAGE: {
       type: 'object',
       additionalProperties: false,
@@ -94,12 +119,9 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         SCHEMA: {
           type: 'object',
           additionalProperties: false,
-          required: ['NAME', 'DESCRIPTION'],
+          required: ['NAME'],
           properties: {
             NAME: {
-              type: 'string'
-            },
-            DESCRIPTION: {
               type: 'string'
             }
           }
@@ -122,8 +144,11 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         HEAD: {
           type: 'object',
           additionalProperties: false,
-          required: ['DESCRIPTION'],
+          required: ['TITLE', 'DESCRIPTION'],
           properties: {
+            TITLE: {
+              type: 'string'
+            },
             DESCRIPTION: {
               type: 'string'
             }
@@ -132,12 +157,9 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         SCHEMA: {
           type: 'object',
           additionalProperties: false,
-          required: ['NAME', 'DESCRIPTION'],
+          required: ['NAME'],
           properties: {
             NAME: {
-              type: 'string'
-            },
-            DESCRIPTION: {
               type: 'string'
             }
           }
@@ -184,12 +206,9 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         SCHEMA: {
           type: 'object',
           additionalProperties: false,
-          required: ['NAME', 'DESCRIPTION'],
+          required: ['NAME'],
           properties: {
             NAME: {
-              type: 'string'
-            },
-            DESCRIPTION: {
               type: 'string'
             }
           }
@@ -314,8 +333,7 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         'NEXT',
         'AUDIO_CAPTION',
         'AUDIO_OFFLINE_CAPTION',
-        'META_DESCRIPTION',
-        'META_DESCRIPTION_NO_AUTHOR'
+        'META_DESCRIPTION'
       ],
       properties: {
         CLOSE: {
@@ -360,11 +378,47 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         AUDIO_OFFLINE_CAPTION: {
           type: 'string'
         },
+        // Sentence parts of the description of a song page (`lib/content/song/meta.ts`).
         META_DESCRIPTION: {
-          type: 'string'
-        },
-        META_DESCRIPTION_NO_AUTHOR: {
-          type: 'string'
+          type: 'object',
+          additionalProperties: false,
+          required: ['SONG', 'SONG_BY', 'PRANAM_MANTRA', 'PRANAM_MANTRA_BY', 'PRAYER', 'PRAYER_BY', 'LYRICS', 'TRANSLATION', 'WORD_BY_WORD', 'AUDIO', 'BOOK'],
+          properties: {
+            SONG: {
+              type: 'string'
+            },
+            SONG_BY: {
+              type: 'string'
+            },
+            // One pair per type of `source/song-types.json`.
+            PRANAM_MANTRA: {
+              type: 'string'
+            },
+            PRANAM_MANTRA_BY: {
+              type: 'string'
+            },
+            PRAYER: {
+              type: 'string'
+            },
+            PRAYER_BY: {
+              type: 'string'
+            },
+            LYRICS: {
+              type: 'string'
+            },
+            TRANSLATION: {
+              type: 'string'
+            },
+            WORD_BY_WORD: {
+              type: 'string'
+            },
+            AUDIO: {
+              type: 'string'
+            },
+            BOOK: {
+              type: 'string'
+            }
+          }
         }
       }
     },
@@ -452,6 +506,40 @@ const TRANSLATION_VALIDATION_SCHEMA = {
         TRANSLATION_NAME: {
           type: 'string'
         }
+      }
+    },
+    PLAYER: {
+      type: 'object',
+      additionalProperties: false,
+      required: [
+        'PLAY',
+        'PAUSE',
+        'PLAYBACK_ERROR',
+        'NOW_PLAYING',
+        'SHOW_IN_LIST',
+        'PREVIOUS_TRACK',
+        'NEXT_TRACK',
+        'BACK_SECONDS',
+        'FORWARD_SECONDS',
+        'CLOSE',
+        'POSITION',
+        'DOWNLOAD',
+        'OPEN_ON_SOUNDCLOUD'
+      ],
+      properties: {
+        PLAY: { type: 'string' },
+        PAUSE: { type: 'string' },
+        PLAYBACK_ERROR: { type: 'string' },
+        NOW_PLAYING: { type: 'string' },
+        SHOW_IN_LIST: { type: 'string' },
+        PREVIOUS_TRACK: { type: 'string' },
+        NEXT_TRACK: { type: 'string' },
+        BACK_SECONDS: { type: 'string' },
+        FORWARD_SECONDS: { type: 'string' },
+        CLOSE: { type: 'string' },
+        POSITION: { type: 'string' },
+        DOWNLOAD: { type: 'string' },
+        OPEN_ON_SOUNDCLOUD: { type: 'string' }
       }
     },
     OFFLINE: {
@@ -621,6 +709,7 @@ const SONGBOOKS_VALIDATION_SCHEMA = {
 	required: ['slug', 'songsCount', 'subtitle', 'title'],
 	properties: {
 		audio: { type: 'object' },
+		canonical_to: { type: 'string' },
 		hidden: { type: 'boolean' },
     is_legacy: {
       anyOf: [
@@ -634,6 +723,7 @@ const SONGBOOKS_VALIDATION_SCHEMA = {
         }
       ]
     },
+		no_authors_page: { type: 'boolean' },
 		shortcuts: {
 			type: 'array',
 			items: {
@@ -654,8 +744,30 @@ const SONGBOOKS_VALIDATION_SCHEMA = {
 	}
 };
 
+/**
+ * `source/authors.json`: { [author slug]: [{ [bookId]: name }, ...] }.
+ * `validateAuthors` adds the list of book ids a pair may name.
+ */
+const AUTHORS_VALIDATION_SCHEMA = {
+	type: 'object',
+	additionalProperties: false,
+	patternProperties: {
+		'^[a-z0-9]+(-[a-z0-9]+)*$': {
+			type: 'array',
+			minItems: 1,
+			items: {
+				type: 'object',
+				minProperties: 1,
+				maxProperties: 1,
+				additionalProperties: { type: 'string', minLength: 1 }
+			}
+		}
+	}
+};
+
 /**/
 module.exports = {
+	AUTHORS_VALIDATION_SCHEMA,
 	SONGBOOKS_VALIDATION_SCHEMA,
 	TRANSLATION_VALIDATION_SCHEMA
 };

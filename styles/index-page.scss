@@ -7,6 +7,15 @@
     padding: 24px var(--side-padding) var(--side-padding);
   }
 
+  // The h1 of an index page, as on contents and a-z.
+  &__heading {
+    margin: 8px 0 16px;
+    padding: 0 var(--side-padding);
+    font-size: 28px;
+    line-height: 36px;
+    color: var(--title-color);
+  }
+
   // Probably obsolete
   &__navigation {
     //display: flex;

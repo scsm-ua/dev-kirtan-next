@@ -5,20 +5,18 @@ import { useEffect, useState } from 'react';
 import './SongText.scss';
 
 import {
-  getSongViewMode,
-  getSongWbwMode,
   setSongViewMode,
   setSongWbwMode
 } from '@/other/userPreferrences';
 import DisplayModeMenu from '@/components/common/DisplayModeMenu/DisplayModeMenu';
 import ThreeModeSwitch from '@/components/common/ThreeModeSwitch/ThreeModeSwitch';
-import SongLoader from '@/components/song/SongText/SongLoader';
 import Verse from '@/components/song/Verse/Verse';
+import { useSongModes } from '@/other/hooks/useSongModes';
 import { translate } from '@/other/i18n';
 
 import type { TSong, TVerse } from '@/types/song';
 import type { TViewMode, TWbwMode } from '@/types/common';
-import { DEFAULT_WBW_MODE, VIEW_MODE, WBW_MODE } from '@/types/common';
+import { VIEW_MODE, WBW_MODE } from '@/types/common';
 
 /**/
 type Props = {
@@ -31,8 +29,8 @@ type Props = {
  *
  */
 function SongText({ bookId, label, song }: Props) {
-  const [mode, setMode] = useState<TViewMode>(null);
-  const [wbwMode, setWbwMode] = useState<TWbwMode>(DEFAULT_WBW_MODE);
+  // The prerender modes in the static HTML, the reader's modes after it.
+  const { isRestored, mode, wbwMode } = useSongModes();
   const [updateCount, setCounter] = useState<number>(0);
   // Debug override: hotkey-set INLINE on a song that doesn't qualify for
   // full inline mode. Renders inline anyway with stub translations.
@@ -69,21 +67,13 @@ function SongText({ bookId, label, song }: Props) {
     updateCount > 0 && 'SongText--transition'
   );
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Read persisted display preferences only after client hydration.
-    setMode(getSongViewMode());
-    setWbwMode(getSongWbwMode());
-  }, []);
-
   const handleViewModeChange = (mode: TViewMode) => {
     setCounter((c) => ++c);
     setSongViewMode(mode);
-    setMode(mode);
   };
 
   const handleWbwModeChange = (value: TWbwMode) => {
     setSongWbwMode(value);
-    setWbwMode(value);
     setForceInline(false);
   };
 
@@ -136,96 +126,91 @@ function SongText({ bookId, label, song }: Props) {
 
   return (
     <section className={contentCls}>
-      {mode ? (
-        <>
-          {(hasVersesText && (hasVersesTranslations || hasWbw)) && (
-            <div className="SongText__toggle">
-              {hasWbw ? (
-                <DisplayModeMenu
-                  bookId={bookId}
-                  hasTranslation={hasVersesTranslations}
-                  hasWbw={hasWbw}
-                  fullInlineWbw={allowInline}
-                  label={label}
-                  mode={effectiveMode}
-                  wbwMode={effectiveWbwMode}
-                  onModeChange={handleViewModeChange}
-                  onWbwModeChange={handleWbwModeChange}
-                >
-                  <div className="SongText__btnGroup">
-                    {showLearn && (
-                      <button
-                        type="button"
-                        className={classNames(
-                          'SongText__learn',
-                          isLearn && 'SongText__learn--active'
-                        )}
-                        onClick={handleLearnToggle}
-                        aria-pressed={isLearn}
-                        aria-label={translate(bookId, 'DISPLAY_MODE_MENU.LEARN_MODE')}
-                        title={translate(bookId, 'DISPLAY_MODE_MENU.LEARN_MODE')}
-                      >
-                        <svg
-                          className="SongText__learnIcon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-                        </svg>
-                      </button>
+      {(hasVersesText && (hasVersesTranslations || hasWbw)) && (
+        <div className="SongText__toggle">
+          {hasWbw ? (
+            <DisplayModeMenu
+              bookId={bookId}
+              hasTranslation={hasVersesTranslations}
+              hasWbw={hasWbw}
+              fullInlineWbw={allowInline}
+              label={label}
+              mode={effectiveMode}
+              wbwMode={effectiveWbwMode}
+              onModeChange={handleViewModeChange}
+              onWbwModeChange={handleWbwModeChange}
+            >
+              <div className="SongText__btnGroup">
+                {showLearn && (
+                  <button
+                    type="button"
+                    className={classNames(
+                      'SongText__learn',
+                      isLearn && 'SongText__learn--active'
                     )}
-                    {showCompact && (
-                      <button
-                        type="button"
-                        className={classNames(
-                          'SongText__compact',
-                          isCompact && 'SongText__compact--active'
-                        )}
-                        onClick={handleCompactToggle}
-                        aria-pressed={isCompact}
-                        aria-label={translate(bookId, isCompact ? 'DISPLAY_MODE_MENU.SHOW_ALL' : 'DISPLAY_MODE_MENU.COMPACT_VIEW')}
-                        title={translate(bookId, isCompact ? 'DISPLAY_MODE_MENU.SHOW_ALL' : 'DISPLAY_MODE_MENU.COMPACT_VIEW')}
-                      >
-                        <svg
-                          className="SongText__compactIcon"
-                          viewBox="0 0 24 24"
-                          aria-hidden="true"
-                        >
-                          <path d="M7 2v11h3v9l7-12h-4l4-8z" />
-                        </svg>
-                      </button>
+                    onClick={handleLearnToggle}
+                    aria-pressed={isLearn}
+                    aria-label={translate(bookId, 'DISPLAY_MODE_MENU.LEARN_MODE')}
+                    title={translate(bookId, 'DISPLAY_MODE_MENU.LEARN_MODE')}
+                  >
+                    <svg
+                      className="SongText__learnIcon"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
+                    </svg>
+                  </button>
+                )}
+                {showCompact && (
+                  <button
+                    type="button"
+                    className={classNames(
+                      'SongText__compact',
+                      isCompact && 'SongText__compact--active'
                     )}
-                  </div>
-                </DisplayModeMenu>
-              ) : (
-                <ThreeModeSwitch
-                  label={label}
-                  onChange={handleViewModeChange}
-                  value={effectiveMode}
-                />
-              )}
-            </div>
+                    onClick={handleCompactToggle}
+                    aria-pressed={isCompact}
+                    aria-label={translate(bookId, isCompact ? 'DISPLAY_MODE_MENU.SHOW_ALL' : 'DISPLAY_MODE_MENU.COMPACT_VIEW')}
+                    title={translate(bookId, isCompact ? 'DISPLAY_MODE_MENU.SHOW_ALL' : 'DISPLAY_MODE_MENU.COMPACT_VIEW')}
+                  >
+                    <svg
+                      className="SongText__compactIcon"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 2v11h3v9l7-12h-4l4-8z" />
+                    </svg>
+                  </button>
+                )}
+              </div>
+            </DisplayModeMenu>
+          ) : (
+            <ThreeModeSwitch
+              label={label}
+              onChange={handleViewModeChange}
+              value={effectiveMode}
+            />
           )}
-
-          <div className="SongText__list">
-            {song.verses.map((verse: TVerse, idx: number, arr: TVerse[]) => (
-              <Verse
-                hasWbw={hasWbw}
-                fullInlineWbw={allowInline}
-                forceInline={forceInline}
-                key={idx}
-                length={arr.length}
-                meta={song.meta}
-                mode={effectiveMode}
-                verse={verse}
-                wbwMode={effectiveWbwMode}
-              />
-            ))}
-          </div>
-        </>
-      ) : (
-        <SongLoader />
+        </div>
       )}
+
+      {/* Reader's modes that replace the ones of the HTML are mounted anew: no animation from the view of the HTML. */}
+      <div className="SongText__list" key={isRestored ? 'restored' : 'initial'}>
+        {song.verses.map((verse: TVerse, idx: number, arr: TVerse[]) => (
+          <Verse
+            hasWbw={hasWbw}
+            fullInlineWbw={allowInline}
+            forceInline={forceInline}
+            key={idx}
+            length={arr.length}
+            meta={song.meta}
+            mode={effectiveMode}
+            verse={verse}
+            wbwMode={effectiveWbwMode}
+          />
+        ))}
+      </div>
     </section>
   );
 }

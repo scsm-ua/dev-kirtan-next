@@ -27,10 +27,16 @@ export const ABOUT_PAGE_SLUG = 'about';
  */
 export type TAudioSingerPage = `${typeof SONGBOOK_PAGE.AUDIO}/${string}`;
 
+/**
+ * Page of one author, a sub-path: `authors/<authorId>`.
+ */
+export type TAuthorPage = `${typeof SONGBOOK_PAGE.AUTHORS}/${string}`;
+
 /**/
 export type TSongbookPage =
   | (typeof SONGBOOK_PAGE)[keyof typeof SONGBOOK_PAGE]
-  | TAudioSingerPage;
+  | TAudioSingerPage
+  | TAuthorPage;
 
 /*
  * All paths start and end with `/` to match `trailingSlash: true`
@@ -64,6 +70,19 @@ export function getAudioSingerPage(singerId: string): TAudioSingerPage {
  */
 export function getAudioSingerPath(bookId: string, singerId: string): string {
   return getSongbookPagePath(bookId, getAudioSingerPage(singerId));
+}
+
+/**/
+export function getAuthorPage(authorId: string): TAuthorPage {
+  return `${SONGBOOK_PAGE.AUTHORS}/${authorId}`;
+}
+
+/**
+ * Songs of one author: `/bn/authors/srila-narottam-das-thakur/`. `authorId`
+ * is a slug of `source/authors.json` (`lib/authors.ts`).
+ */
+export function getAuthorPath(bookId: string, authorId: string): string {
+  return getSongbookPagePath(bookId, getAuthorPage(authorId));
 }
 
 /**

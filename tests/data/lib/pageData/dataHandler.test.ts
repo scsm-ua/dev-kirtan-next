@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { getSingers } from '@/lib/audio';
 import { loadPageData } from '@/lib/pageData';
 import { defineDataHandler } from '@/lib/pageData/dataHandler';
-import { getBookIds, getItems } from '@/tests/helpers/books';
+import { getAuthorIds, getBookIds, getItems } from '@/tests/helpers/books';
 
 // As in `next build`: lib/ caches the contents of the books.
 vi.stubEnv('NODE_ENV', 'production');
@@ -15,7 +15,7 @@ const get = (folder: string, bookId: string, file: string) =>
   defineDataHandler(folder).GET(request, { params: Promise.resolve({ bookId, file }) });
 
 describe('defineDataHandler', () => {
-  it('lists the files of the book folder: root pages and items, no audio', () => {
+  it('lists the files of the book folder: root pages and items, no audio and no author', () => {
     const params = defineDataHandler('').generateStaticParams();
     const files = params.filter(({ bookId }) => bookId === AUDIO_BOOK).map(({ file }) => file);
     const slugs = [...new Set(getItems(AUDIO_BOOK).map((item) => item.id))];
@@ -43,6 +43,20 @@ describe('defineDataHandler', () => {
     ]);
   });
 
+  it('lists the files of the authors folder: a file per author, only for books with author pages', () => {
+    const params = defineDataHandler('authors').generateStaticParams();
+    const bookIds = getBookIds().filter((bookId) => getAuthorIds(bookId).length > 0);
+
+    expect(bookIds.length).toBeGreaterThan(0);
+    expect([...new Set(params.map(({ bookId }) => bookId))]).toEqual(bookIds);
+
+    for (const bookId of bookIds) {
+      const files = params.filter((param) => param.bookId === bookId).map(({ file }) => file);
+
+      expect(files.sort(), bookId).toEqual(getAuthorIds(bookId).map((authorId) => `${authorId}.json`).sort());
+    }
+  });
+
   it('answers a file of its folder with the page data of that route', async () => {
     const plain = (value: unknown) => JSON.parse(JSON.stringify(value));
     const contents = await get('', AUDIO_BOOK, 'contents.json');
@@ -50,12 +64,19 @@ describe('defineDataHandler', () => {
 
     expect(await contents.json()).toEqual(plain(await loadPageData({ kind: 'contents', bookId: AUDIO_BOOK })));
     expect(await audio.json()).toEqual(plain(await loadPageData({ kind: 'audio', bookId: AUDIO_BOOK })));
+
+    const [authorId] = getAuthorIds(AUDIO_BOOK);
+    const author = await get('authors', AUDIO_BOOK, `${authorId}.json`);
+
+    expect(await author.json()).toEqual(plain(await loadPageData({ kind: 'author', bookId: AUDIO_BOOK, authorId })));
   });
 
   it.each([
     ['an unknown file', '', 'no-such-item.json'],
     ['a file without .json', '', 'contents'],
-    ['an unknown singer', 'audio', 'no-such-singer.json']
+    ['an unknown singer', 'audio', 'no-such-singer.json'],
+    ['an unknown author', 'authors', 'no-such-author.json'],
+    ['the all-authors file in the authors folder', 'authors', 'authors.json']
   ])('answers 404 for %s', async (_name, folder, file) => {
     expect((await get(folder, AUDIO_BOOK, file)).status).toBe(404);
   });

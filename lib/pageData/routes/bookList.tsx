@@ -12,5 +12,5 @@ export const bookListRoute = defineRootPage(ROUTE_KIND.BOOK_LIST, {
   }),
   ldKey: 'BOOK_LIST_PAGE',
   meta: getBookListPageMeta,
-  sitemap: { freq: 'monthly', priority: 0.9 }
+  sitemap: true
 });

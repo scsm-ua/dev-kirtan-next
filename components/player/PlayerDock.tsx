@@ -135,12 +135,16 @@ function PlayerDock() {
   };
 
   const { status, position, duration } = snapshot ?? IDLE;
+  // The labels follow the book of the track, not of the page shown.
+  const bookId = controller?.trackInfo?.bookId ?? '';
+  const text = (key: string) => translate(bookId, `PLAYER.${key}`);
+  const seconds = (key: string) => text(key).replace('{seconds}', String(SKIP_STEP));
   const canSkip = duration != null && duration > 0;
 
   return (
     <div
       aria-hidden={!visible}
-      aria-label="Now playing"
+      aria-label={text('NOW_PLAYING')}
       className={classNames('PlayerDock', visible && 'PlayerDock--visible')}
       inert={!visible}
       role="region"
@@ -162,7 +166,7 @@ function PlayerDock() {
                   ref={titleRef}
                   role="button"
                   tabIndex={0}
-                  title="Show in list"
+                  title={text('SHOW_IN_LIST')}
                 >
                   <span className="PlayerDock__marquee" ref={marqueeRef}>
                     {controller.title && (
@@ -181,17 +185,17 @@ function PlayerDock() {
               <PlayerAction className="PlayerDock__btn PlayerDock__action" controller={controller} />
               <div className="PlayerDock__transport">
                 <button
-                  aria-label="Previous track"
+                  aria-label={text('PREVIOUS_TRACK')}
                   className="PlayerDock__btn"
                   disabled={!hasPrev && position <= RESTART_THRESHOLD}
                   onClick={playerManager.playPrev}
-                  title="Previous track"
+                  title={text('PREVIOUS_TRACK')}
                   type="button"
                 >
                   <PrevTrackIcon />
                 </button>
                 <button
-                  aria-label={`Back ${SKIP_STEP} seconds`}
+                  aria-label={seconds('BACK_SECONDS')}
                   className="PlayerDock__btn"
                   disabled={!canSkip}
                   onClick={() => controller.seekBy(-SKIP_STEP)}
@@ -200,9 +204,9 @@ function PlayerDock() {
                 >
                   <Replay5Icon />
                 </button>
-                <PlayToggle onClick={controller.toggle} status={status} />
+                <PlayToggle bookId={bookId} onClick={controller.toggle} status={status} />
                 <button
-                  aria-label={`Forward ${SKIP_STEP} seconds`}
+                  aria-label={seconds('FORWARD_SECONDS')}
                   className="PlayerDock__btn"
                   disabled={!canSkip}
                   onClick={() => controller.seekBy(SKIP_STEP)}
@@ -212,11 +216,11 @@ function PlayerDock() {
                   <Forward5Icon />
                 </button>
                 <button
-                  aria-label="Next track"
+                  aria-label={text('NEXT_TRACK')}
                   className="PlayerDock__btn"
                   disabled={!hasNext}
                   onClick={playerManager.playNext}
-                  title="Next track"
+                  title={text('NEXT_TRACK')}
                   type="button"
                 >
                   <NextTrackIcon />
@@ -224,10 +228,10 @@ function PlayerDock() {
               </div>
 
               <button
-                aria-label="Close player"
+                aria-label={text('CLOSE')}
                 className="PlayerDock__close"
                 onClick={playerManager.clearActive}
-                title="Close player"
+                title={text('CLOSE')}
                 type="button"
               >
                 <CloseIcon />
@@ -238,7 +242,7 @@ function PlayerDock() {
               <span className="PlayerDock__time">{formatTime(position)}</span>
               <SeekBar
                 duration={duration}
-                label={controller.title || 'Seek'}
+                label={controller.title || text('POSITION')}
                 loading={status === 'loading'}
                 onSeek={controller.seek}
                 position={position}
@@ -252,7 +256,7 @@ function PlayerDock() {
       {/* Straddles the dock's top edge, so it is shown only while the dock is. */}
       {visible && !isOnline && (
         <span className="PlayerDock__offline" role="status">
-          {translate(controller?.trackInfo?.bookId ?? '', 'FEEDBACK.OFFLINE')}
+          {translate(bookId, 'FEEDBACK.OFFLINE')}
         </span>
       )}
     </div>

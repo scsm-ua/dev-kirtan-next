@@ -14,7 +14,7 @@ function ContentsView({ extras, page }: TViewProps<'contents'>) {
       </div>
 
       <div className="Main__content">
-        <Contents bookId={page.route.bookId} contents={groups} hasAudio={hasAudio} shortcuts={book.shortcuts ?? []} />
+        <Contents bookId={page.route.bookId} contents={groups} hasAudio={hasAudio} hasAuthors={!book.no_authors_page} shortcuts={book.shortcuts ?? []} />
       </div>
 
       {extras}

@@ -1,11 +1,14 @@
 import {
   getBookIds,
   getBooksMap,
+  getCanonicalBookId,
   getItems,
+  getSongBooksByLocale,
   getSongItems,
   readSong
 } from '@/tests/helpers/books';
 
+import { getBookLocale } from '@/other/helpers';
 import { DEFAULT_LANGUAGE } from '@/other/i18n';
 import { ABOUT_PAGE_SLUG } from '@/other/paths';
 
@@ -55,7 +58,25 @@ const SONG_CASES = {
   image: ({ song }) => !!song.resources?.image,
   'word-by-word': ({ song }) => song.verses.some((verse) => verse.word_by_word?.length > 0),
   'in-several-books': ({ bookCount }) => bookCount > 1,
-  'in-one-book': ({ bookCount }) => bookCount === 1
+  'in-one-book': ({ bookCount }) => bookCount === 1,
+  // Editions and search engines: which page of a song is the canonical one and the hreflang target.
+  'canonical-in-another-book': ({ bookId, item }) => getCanonicalBookId(bookId, item.id) !== bookId,
+  'legacy-also-in-primary': ({ bookId, item }) =>
+    !!getBooksMap()[bookId].is_legacy &&
+    !getBooksMap()[bookId].hidden &&
+    getCanonicalBookId(bookId, item.id) === bookId &&
+    getSongBooksByLocale(item.id)[getBookLocale(bookId)] !== bookId,
+  'legacy-only': ({ bookId, item }) =>
+    !!getBooksMap()[bookId].is_legacy && getSongBooksByLocale(item.id)[getBookLocale(bookId)] === bookId,
+  'in-hidden-book': ({ bookId }) => !!getBooksMap()[bookId].hidden,
+  'primary-in-several-languages': ({ bookId, item }) => {
+    const byLocale = getSongBooksByLocale(item.id);
+    return byLocale[getBookLocale(bookId)] === bookId && Object.keys(byLocale).length > 1;
+  },
+  'not-in-default-language': ({ bookId, item }) => {
+    const byLocale = getSongBooksByLocale(item.id);
+    return byLocale[getBookLocale(bookId)] === bookId && !byLocale[getBookLocale(DEFAULT_LANGUAGE)];
+  }
 } satisfies Record<string, (candidate: TCandidate) => boolean>;
 
 /** The book lists a markdown page with the About slug in its contents. */

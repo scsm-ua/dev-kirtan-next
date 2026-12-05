@@ -1,10 +1,12 @@
-import { getBooksMap } from '@/lib/books';
+import { getAuthorId } from '@/lib/authors';
+import { getBooksMap, getCanonicalBookId } from '@/lib/books';
 import { pageHandler } from '@/lib/content/page';
 import { songHandler } from '@/lib/content/song';
 import { getContentItemBySlug, getContentsByBookId } from '@/lib/contents';
 import { getBookDescriptionsByBook, getNavItems, getTelegraphUrl } from '@/lib/song';
 import { renderMarkdownBody } from '@/other/markdown';
 import { getContentMeta } from '@/other/metadata/getContentMeta';
+import { getSongAuthor } from '@/other/metadata/helpers/getSongPageTitle';
 import LdJsonPage from '@/other/metadata/LdJsonPage';
 import LdJsonSong from '@/other/metadata/LdJsonSong';
 import { ROUTE_KIND } from '@/other/router/routes';
@@ -33,7 +35,6 @@ const ITEM_TYPES: { [T in TItemType]: TItemTypeDef<T> } = {
   [ITEM_TYPE.SONG]: {
     jsonLd: ({ data, route }) => (
       <LdJsonSong
-        bookDescriptions={data.descriptions}
         bookId={route.bookId}
         bookTitle={data.book.title}
         slug={route.slug}
@@ -45,8 +46,12 @@ const ITEM_TYPES: { [T in TItemType]: TItemTypeDef<T> } = {
       const song = await songHandler.load(slug, bookId);
       if (!song) return null;
 
+      // The author line of the song links to this page, when the author has one.
+      const authorId = getAuthorId(bookId, getSongAuthor(song));
+
       return {
         data: {
+          ...(authorId && { authorId }),
           book,
           descriptions: getBookDescriptionsByBook(slug, getBooksMap()),
           nav,
@@ -60,10 +65,11 @@ const ITEM_TYPES: { [T in TItemType]: TItemTypeDef<T> } = {
   },
 
   [ITEM_TYPE.PAGE]: {
-    jsonLd: ({ data, route }) => (
+    jsonLd: ({ data, head, route }) => (
       <LdJsonPage
         bookId={route.bookId}
         bookTitle={data.book.title}
+        description={head.description}
         slug={route.slug}
         title={data.page.meta.title}
       />
@@ -119,5 +125,10 @@ export const itemRoute: TServerRoute<'item'> = {
 
   meta: ({ bookId, slug }) => getContentMeta({ params: Promise.resolve({ bookId, slug }) }),
 
-  sitemap: { freq: 'monthly', priority: 0.8 }
+  /** Not a `(hidden)` item, and not a song whose canonical page is in another book. */
+  sitemap({ bookId, slug }) {
+    const item = getContentItemBySlug(bookId, slug);
+
+    return !!item && !item.title.includes('(hidden)') && getCanonicalBookId(bookId, slug) === bookId;
+  }
 };

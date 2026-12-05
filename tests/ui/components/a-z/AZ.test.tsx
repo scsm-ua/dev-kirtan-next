@@ -19,7 +19,7 @@ beforeAll(async () => {
 
 function renderAZ(bookId: string) {
   const { data } = pages.get(bookId);
-  return render(<AZ bookId={bookId} contents={data.groups} hasAudio={data.hasAudio} shortcuts={data.book.shortcuts ?? []} />);
+  return render(<AZ bookId={bookId} contents={data.groups} hasAudio={data.hasAudio} hasAuthors={!data.book.no_authors_page} shortcuts={data.book.shortcuts ?? []} />);
 }
 
 describe.each(getBookIds())('AZ of %s', (bookId) => {
@@ -41,7 +41,7 @@ describe.each(getBookIds())('AZ of %s', (bookId) => {
     );
   });
 
-  it('starts with the contents link, then audio and shortcuts, and ends with the authors link', () => {
+  it('starts with the contents link, then audio and shortcuts, and ends with the authors link in a book with author pages', () => {
     const { container } = renderAZ(bookId);
     const { book, hasAudio } = pages.get(bookId).data;
 
@@ -49,7 +49,7 @@ describe.each(getBookIds())('AZ of %s', (bookId) => {
       getSongbookPagePath(bookId, SONGBOOK_PAGE.CONTENTS),
       ...(hasAudio ? [getSongbookPagePath(bookId, SONGBOOK_PAGE.AUDIO)] : []),
       ...(book.shortcuts ?? []).map(({ slug }) => getSongPath(bookId, slug)),
-      getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)
+      ...(book.no_authors_page ? [] : [getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)])
     ]);
   });
 });

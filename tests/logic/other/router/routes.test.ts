@@ -21,6 +21,11 @@ const ROUTES: Array<[route: TRoute, path: string, dataUrl: string]> = [
   [{ kind: 'contents', bookId: 'en' }, '/en/contents/', '/data/en/contents.json'],
   [{ kind: 'a-z', bookId: 'en' }, '/en/a-z/', '/data/en/a-z.json'],
   [{ kind: 'authors', bookId: 'en' }, '/en/authors/', '/data/en/authors.json'],
+  [
+    { kind: 'author', bookId: 'en', authorId: 'some-author' },
+    '/en/authors/some-author/',
+    '/data/en/authors/some-author.json'
+  ],
   [{ kind: 'other', bookId: 'en' }, '/en/other/', '/data/en/other.json'],
   [{ kind: 'search', bookId: 'en' }, '/en/search/', '/data/en/search.json'],
   [{ kind: 'audio', bookId: 'en' }, '/en/audio/', '/data/en/audio/index.json'],
@@ -87,6 +92,7 @@ describe('ROUTE_KIND', () => {
       CONTENTS: 'contents',
       A_Z: 'a-z',
       AUTHORS: 'authors',
+      AUTHOR: 'author',
       SEARCH: 'search',
       AUDIO: 'audio',
       AUDIO_SINGER: 'audio-singer',
@@ -109,6 +115,15 @@ describe('match priority', () => {
 
   it('takes the audio index file before a singer', () => {
     expect(parseDataFile('en', 'audio/index.json')).toEqual({ kind: 'audio', bookId: 'en' });
+  });
+
+  it('keeps the all-authors page and the page of one author apart', () => {
+    const author = { kind: 'author', bookId: 'en', authorId: 'some-author' };
+
+    expect(parsePath('/en/authors/')).toEqual({ kind: 'authors', bookId: 'en' });
+    expect(parseDataFile('en', 'authors.json')).toEqual({ kind: 'authors', bookId: 'en' });
+    expect(parsePath('/en/authors/some-author/')).toEqual(author);
+    expect(parseDataFile('en', 'authors/some-author.json')).toEqual(author);
   });
 
   it('takes file names that are no page path for a slug', () => {

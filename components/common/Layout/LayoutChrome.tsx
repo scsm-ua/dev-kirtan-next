@@ -16,7 +16,7 @@ export type TLayoutChromeProps = {
   bookId: string;
   className?: string;
   hideCacheStatus?: boolean; // No offline dot in the header (songbook list: it caches no book).
-  itemId?: string;       // Analytics: song slug, page slug or singer id.
+  itemId?: string;       // Analytics: song slug, page slug, singer id or author id.
   page?: string | string[];
   pageType?: TAnalyticsPageType;
 };

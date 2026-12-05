@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { listRoutes, loadPageData } from '@/lib/pageData';
 import { getBuildId } from '@/other/router/buildId';
 import { getRoutePath } from '@/other/router/routes';
-import { getBookIds, getItems } from '@/tests/helpers/books';
+import { getAuthorIds, getBookIds, getBooksMap, getCanonicalBookId, getItems } from '@/tests/helpers/books';
 
 import type { TPageData, TRoute } from '@/types/pageData';
 
@@ -38,8 +38,40 @@ describe.each(getBookIds())('page data of %s', (bookId) => {
   it('has the root pages and a page for every contents item', () => {
     const kinds = new Set(routes.map((route) => route.kind));
 
-    expect([...kinds]).toEqual(expect.arrayContaining(['book-list', 'contents', 'a-z', 'authors', 'search']));
+    expect([...kinds]).toEqual(expect.arrayContaining(['book-list', 'contents', 'a-z', 'search']));
+    // The all-authors page: only in a book with author pages.
+    expect(kinds.has('authors')).toBe(!getBooksMap()[bookId].no_authors_page);
     expect(routes.filter((route) => route.kind === 'item')).toHaveLength(itemTypes.size);
+  });
+
+  it('has a page for every author that source/authors.json names for the book, and no other author page', () => {
+    const authorIds = routes.flatMap((route) => (route.kind === 'author' ? [route.authorId] : []));
+
+    expect(authorIds.sort()).toEqual(getAuthorIds(bookId).sort());
+  });
+
+  it('gives an author page the author with at least one song, each song a page of the book', async () => {
+    await checkPages((page) => {
+      if (page.kind !== 'author') return false;
+
+      const { author } = page.data;
+      if (author.id !== page.route.authorId) return `author "${author.id}"`;
+      if (!author.name) return 'no name';
+      if (author.items.length === 0) return 'no songs';
+
+      const unknown = author.items.filter((item) => itemTypes.get(item.id) !== 'song').map((item) => item.id);
+      return unknown.length > 0 && `not songs of the book: ${unknown.join(', ')}`;
+    });
+  });
+
+  it('gives a song the id of an author page only when the book has that page', async () => {
+    const authorIds = new Set(getAuthorIds(bookId));
+
+    await checkPages((page) => {
+      if (page.kind !== 'song' || !page.data.authorId) return false;
+
+      return !authorIds.has(page.data.authorId) && `author "${page.data.authorId}"`;
+    });
   });
 
   it('loads every route', async () => {
@@ -59,11 +91,17 @@ describe.each(getBookIds())('page data of %s', (bookId) => {
     await checkPages((page) => page.build !== getBuildId() && 'another build id');
   });
 
-  it('has a title, a description and its own path as the canonical', async () => {
+  it('has a title, a description and a canonical: its own path, or the same song in the `canonical_to` book', async () => {
     await checkPages((page, route) => {
       if (!page.head.title) return 'no title';
       if (!page.head.description) return 'no description';
-      return page.head.canonical !== getRoutePath(route) && `canonical "${page.head.canonical}"`;
+
+      const expected =
+        page.kind === 'song'
+          ? getRoutePath({ ...page.route, bookId: getCanonicalBookId(bookId, page.route.slug) })
+          : getRoutePath(route);
+
+      return page.head.canonical !== expected && `canonical "${page.head.canonical}"`;
     });
   });
 

@@ -26,8 +26,8 @@ The client never calls `buildInlineWordByWord` / `parseWordByWord` / `tokenizeLi
 
 | Concern | Location |
 |---|---|
-| Persistence | `getSongWbwMode` / `setSongWbwMode` in `other/userPreferrences.ts` (localStorage key `SONG_WBW_MODE`, values `'hide' \| 'inline' \| 'classical'`, default `DEFAULT_WBW_MODE` from `types/common.ts`). Invalid stored values fall back to the default. |
-| Local state | `wbwMode` in `components/song/SongText/SongText.tsx`, hydrated from storage inside `useEffect` (SSR-safe). Default before hydration is `DEFAULT_WBW_MODE`. |
+| Persistence | `getSongWbwMode` / `setSongWbwMode` and `getSongViewMode` / `setSongViewMode` in `other/userPreferrences.ts` (localStorage keys `SONG_WBW_MODE` and `SONG_VIEW_MODE`; defaults `DEFAULT_WBW_MODE` and `DEFAULT_VIEW_MODE` from `types/common.ts`). Invalid stored values fall back to the default. The setters notify `subscribeSongModes` listeners. When the storage is blocked, the choice is kept in memory for the open page. |
+| State | `useSongModes()` (`other/hooks/useSongModes.ts`) gives `mode` and `wbwMode` to `SongText` through `useSyncExternalStore`: the prerender modes (`PRERENDER_VIEW_MODE`, `PRERENDER_WBW_MODE`) on the server and while hydrating, the reader's modes after that and on every render inside the app. `SongText` has no mode state of its own; it changes a mode only by calling the setters. See "Static HTML and saved modes" below. |
 | Debug override | `forceInline` boolean in `SongText`. Set by the `kirtan:setWbwMode` event handler when `INLINE` is requested on a song where `fullInlineWbw` is false — renders the LearnVerse anyway with stub `'-'` translations, and also keeps the classical block visible so the source data is inspectable. Cleared on any explicit `handleWbwModeChange`. |
 | UI control | Second radio group inside `<DisplayModeMenu>` (`components/common/DisplayModeMenu/`), rendered next to the view-mode group. The wbw group is only shown when `hasWbw` is true; the INLINE option in the menu is gated by `fullInlineWbw`. |
 | Quick-toggle buttons | `SongText__btnGroup` next to the menu trigger: a **Learn** button (toggles INLINE ↔ HIDE plus `mode = ALL`) shown when `hasWbw && isCompact`, and a **Compact** button (toggles between ALL+INLINE and VERSE+HIDE) shown when `hasWbw && (isLearn || !isCompact)`. Both delegate to the same `handleViewModeChange` / `handleWbwModeChange` setters. |
@@ -56,6 +56,32 @@ Both are derived per render so individual songs/verses can override the user's c
 - `WBW_MODE.HIDE` → `<VerseText>` open; no classical block.
 
 The translation block (`<VerseTranslation>`) is controlled exclusively by `showTranslation = mode === TRANSLATION || mode === ALL` and is independent of wbw mode.
+
+## Static HTML and saved modes
+
+Two pairs of constants in `types/common.ts`, independent of each other:
+
+| Constants | Meaning |
+|---|---|
+| `DEFAULT_VIEW_MODE`, `DEFAULT_WBW_MODE` | Modes of a reader who saved none. Fallback of `getSongViewMode` / `getSongWbwMode`. |
+| `PRERENDER_VIEW_MODE`, `PRERENDER_WBW_MODE` | Modes the static HTML of a song is rendered with. This is what search engines and crawlers without JavaScript read, so they must show both the verses and the translation (`tests/build/pages.test.ts` fails otherwise). |
+
+The static HTML has the song text in the prerender modes, never a loading skeleton. The **reader's modes** are the saved ones, else the reader's defaults. A reader whose modes are not the prerendered ones and who opens a song by its URL:
+
+1. **Before the app starts:** sees the song as the HTML has it, in the prerender modes. Nothing is hidden.
+2. **On hydration:** `useSongModes` renders the prerender modes first (same as the HTML, no hydration mismatch), then React re-renders with the reader's modes. When that changed a mode, `isRestored` turns true and `SongText` mounts the verse list anew (`key`), so the view switches at once and no `Collapse` animates from the view of the HTML to the reader's one.
+
+Inside the app (client navigation, offline shell) a song is rendered with the reader's modes from its first render.
+
+While a default equals its prerender mode, a new reader sees no switch. If they differ, every reader without a saved mode gets the switch of step 2 on each full page load.
+
+Hiding the text until the reader's modes are applied (an inline script in `<head>` that marked `<html>`, plus a CSS rule) was built and removed on 2026-11-29: the blank looked worse than the switch.
+
+`Collapse.scss` writes the closed height of its keyframes as "open height × 0". Radix sets the height variable only after the app has started; with a plain `height: 0` the open blocks of the static HTML would start at zero height, and only the verse numbers would show for a moment.
+
+Rules:
+
+- Never read a mode from `localStorage` during the first render of a hydrated component, and never render a placeholder instead of the verses: the text must be in the HTML.
 
 ## Data Pipeline (`helpers.tsx`)
 

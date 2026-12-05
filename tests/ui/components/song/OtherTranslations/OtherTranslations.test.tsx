@@ -39,6 +39,12 @@ describe('OtherTranslations', () => {
 
     expect(button().tagName).toBe('BUTTON');
     expect(button().textContent).toBe(getBookLangLabel(page.route.bookId));
+    // Aloud: what the button does, with the code it shows; on screen: a chevron for "opens a list".
+    expect(button().getAttribute('aria-label')).toBe(
+      `${translate(page.route.bookId, 'SONG_PAGE.OTHER_TRANSLATIONS')} (${getBookLangLabel(page.route.bookId)})`
+    );
+    expect(button().getAttribute('aria-haspopup')).toBe('dialog');
+    expect(button().querySelector('.OtherTranslations__chevron[aria-hidden="true"]')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -102,6 +108,7 @@ describe('OtherTranslations', () => {
     toggleByHotkey();
 
     expect((button() as HTMLButtonElement).disabled).toBe(true);
+    expect(button().querySelector('.OtherTranslations__chevron')).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

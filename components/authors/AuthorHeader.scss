@@ -1,0 +1,47 @@
+// Main__content is a centered flex column: the header takes the full width.
+.AuthorHeader {
+  width: 100%;
+  margin-bottom: 8px;
+
+  // The way back: a back chevron, then the underlined text (a link must be
+  // recognisable without colour). The doubled class wins over `a:link` of
+  // common.scss.
+  & &__all {
+    display: inline-flex;
+    align-items: center;
+    // 44px tall to tap; the margin keeps it apart from the name, so it reads
+    // as navigation and not as a line of the heading.
+    margin-bottom: 12px;
+    padding: 8px 0;
+    font-size: 16px;
+    line-height: 28px;
+    color: var(--text-color);
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--accent-color);
+      }
+    }
+  }
+
+  // The font has only a right chevron: mirrored. The negative margin puts
+  // the sign, not its empty side, on the edge of the text column.
+  &__back {
+    margin-left: -7px;
+    font-size: 24px;
+    transform: scaleX(-1);
+  }
+
+  &__allText {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // The h1 of the page, with the look of the index pages.
+  &__name {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 36px;
+    color: var(--title-color);
+  }
+}

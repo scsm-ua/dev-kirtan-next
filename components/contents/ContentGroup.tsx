@@ -22,9 +22,9 @@ function ContentGroup<T = TContentItem>({ bookId, group, renderItem }: Props<T>)
     <li className="ContentGroup" id={id}>
       {group.name ? (
         <header className="ContentGroup__header">
-          <h6 className="ContentGroup__title">
+          <h2 className="ContentGroup__title">
             <GroupTitle title={group.name} />
-          </h6>
+          </h2>
         </header>
       ) : (
         <header className="ContentGroup__header--empty" />

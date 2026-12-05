@@ -18,7 +18,8 @@ describe('loadPageData', () => {
   it.each([
     ['an unknown book', { kind: 'contents', bookId: 'no-such-book' }],
     ['an unknown item', { kind: 'item', bookId: SOME_BOOK, slug: 'no-such-item' }],
-    ['an unknown singer', { kind: 'audio-singer', bookId: SOME_BOOK, singerId: 'no-such-singer' }]
+    ['an unknown singer', { kind: 'audio-singer', bookId: SOME_BOOK, singerId: 'no-such-singer' }],
+    ['an unknown author', { kind: 'author', bookId: SOME_BOOK, authorId: 'no-such-author' }]
   ] as const)('returns null for %s', async (_name, route) => {
     expect(await loadPageData(route)).toBeNull();
   });

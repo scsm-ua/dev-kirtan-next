@@ -14,7 +14,7 @@ A route's code runs in three places that cannot share a module, so an app page i
 | Layer | Runs in | File | What you declare |
 |---|---|---|---|
 | Shared | client bundle, build, tests | `other/router/routes.ts` | One entry in the `ROUTES` table: page path pattern and data file. `TRoute` (what to load) and the generic `parsePath`, `getRoutePath`, `getRouteFile`, `parseDataFile` are derived from it |
-| Build | Node only (`fs`) | `lib/pageData/routes/<kind>.tsx`, registered in `routes/index.ts` (`SERVER_ROUTES`) | One route object (`TServerRoute`): `list` (which pages the book has), `meta`, `load` (kind + data), `jsonLd`, `sitemap` |
+| Build | Node only (`fs`) | `lib/pageData/routes/<kind>.tsx`, registered in `routes/index.ts` (`SERVER_ROUTES`) | One route object (`TServerRoute`): `list` (which pages the book has), `meta`, `load` (kind + data), `jsonLd`, `sitemap` (flag, or a rule per route) |
 | Client | browser (React, SCSS) | `components/app/views/*` + `registry.ts` | View component and one `VIEWS` entry (`TViewEntry`): `View`, `chrome` (main class, footer page, analytics), `precache`, `prefetch` |
 
 Around them:
@@ -39,7 +39,7 @@ Generic code built on `SERVER_ROUTES` (nothing here knows a single route):
 | `listRoutes(bookId, folder?)` | `lib/pageData/index.ts` | `list` of every kind, in table order. `folder` (`''` or `'audio'`) keeps only the kinds whose data file is in that folder of `/data/<bookId>/` |
 | `definePage(kind)` | `lib/pageData/page.tsx` | `generateMetadata`, `generateStaticParams` and the `Page` component of a `page.tsx` |
 | `defineDataHandler(folder)` | `lib/pageData/dataHandler.ts` | `generateStaticParams` and `GET` of a JSON handler |
-| sitemap | `app/sitemap.ts` | every listed route whose object has `sitemap`; hidden books are skipped |
+| sitemap | `app/sitemap.ts` | every listed route whose object says `sitemap` (`true`, or a function of the route that returns `true`); hidden books are skipped. Entries have only a URL. Rules: "Canonical, hreflang and the sitemap" in `paths.instructions.md` |
 
 Plus, when relevant: translations, hotkeys, and links in Header / Footer / index pages.
 
@@ -57,6 +57,7 @@ In the table, `en` stands for any `bookId`, and every page file is under `app/[b
 | `/en/contents/` | `contents/page.tsx` | `/data/en/contents.json` | `contents` | `ContentsView` | `contents.tsx` | `LdJson` (`CONTENTS_PAGE`) |
 | `/en/a-z/` | `a-z/page.tsx` | `/data/en/a-z.json` | `a-z` | `AZView` | `az.tsx` | `LdJson` (`A_Z_PAGE`) |
 | `/en/authors/` | `authors/page.tsx` | `/data/en/authors.json` | `authors` | `AuthorsView` | `authors.tsx` | `LdJson` (`AUTHORS_PAGE`) |
+| `/en/authors/<authorId>/` | `authors/[authorId]/page.tsx` | `/data/en/authors/<authorId>.json` | `author` | `AuthorView` | `author.tsx` | `LdJsonAuthor` |
 | `/en/search/` | `search/page.tsx` | `/data/en/search.json` | `search` | `SearchView` | `search.tsx` | — |
 | `/en/audio/` | `audio/page.tsx` | `/data/en/audio/index.json` | `audio` | `AudioView` | `audio.tsx` | `LdJsonAudio` |
 | `/en/audio/<singerId>/` | `audio/[singerId]/page.tsx` | `/data/en/audio/<singerId>.json` | `audio-singer` | `AudioView` | `audioSinger.tsx` | `LdJsonAudio` |
@@ -66,11 +67,13 @@ In the table, `en` stands for any `bookId`, and every page file is under `app/[b
 Where things live for these routes:
 
 - **Which pages exist:** only `list` of the route object decides (for example a book without audio has no audio pages). Static params, JSON files, the bundle and the sitemap all follow from it.
+- **Author pages:** one per author that `source/authors.json` gives a slug for the book (`getBookAuthors` in `lib/authors.ts`); `authorId` is that slug, the same in every book, so the language versions are linked by hreflang. A book with the `no_authors_page` setting has none, and no all-authors page either. The all-authors page keeps its data file `/data/en/authors.json`; the author pages are in the folder `/data/en/authors/`. The order by title is no page of its own: the view sorts on the client. What the pages show, their head and who links to them: "Author pages" below.
+- **A book without pages of a kind:** `generateStaticParams` of `definePage` then gives Next the pages of all books, never an empty list. With `output: 'export'` Next takes one empty list (one book) for "the page has no params", drops the pages of every book and fails the build ("is missing generateStaticParams()").
 - **Metadata builders:** `other/metadata/`; route objects call them.
 - **Root page `/`:** the same page as `/<firstBook>/` (first key of the songbooks, `getFirstBookId` / `__BOOK_IDS__[0]`); `parsePath('/')` gives that `book-list` route and `getRoutePath` gives `/<firstBook>/`, which is also its canonical. On start the router replaces it with the reader's songbook. See "Root page" in `app-architecture.instructions.md`.
 - **Views:** `components/app/views/` (`SongBody` and `PageBody` are in `components/content/`).
 - **`bookId` static params:** the root `app/layout.tsx` (Next issue #53717).
-- **`dynamicParams = false`:** a literal in the stubs of `/en/`, `other`, `audio`, `audio/[singerId]` and `[slug]`.
+- **`dynamicParams = false`:** a literal in the stubs of `/en/`, `other`, `authors`, `audio`, `audio/[singerId]`, `authors/[authorId]` and `[slug]`.
 - **Root page `app/page.tsx`:** hand-written because of its head script; it takes metadata and JSON-LD from the `book-list` route object.
 
 JSON handlers:
@@ -78,12 +81,13 @@ JSON handlers:
 | Handler | Emits | Declared as |
 |---|---|---|
 | `app/data/[bookId]/[file]/route.ts` | book root, other, contents, a-z, authors, search, every song/page | `defineDataHandler('')`: lists with `listRoutes(bookId, '')`, which needs only `contents.json`, so it is cheap |
+| `app/data/[bookId]/authors/[file]/route.ts` | a file per author (only for books with author pages) | `defineDataHandler('authors')`: lists with `listRoutes(bookId, 'authors')`, which reads `authors.json` of the book and `source/authors.json` |
 | `app/data/[bookId]/audio/[file]/route.ts` | audio index and singers (only for books with audio) | `defineDataHandler('audio')`: lists with `listRoutes(bookId, 'audio')`, which scans song files |
 | `app/data/[bookId]/bundle.json/route.ts` | `/data/en/bundle.json`, all of the above for one book | `loadBookBundle` → `listRoutes(bookId)` |
 
 The folder of a route's data file (`file` in `ROUTES`) decides its handler. Both handlers parse the file with `parseDataFile`.
 
-All three handlers set `dynamic = 'force-static'` and `dynamicParams = false`, and declare `generateStaticParams`.
+All five handlers set `dynamic = 'force-static'` and `dynamicParams = false`, and declare `generateStaticParams`.
 
 ## Full-load routes (plain documents, not part of the app)
 
@@ -96,9 +100,9 @@ All three handlers set `dynamic = 'force-static'` and `dynamicParams = false`, a
 | `/shell/` | `app/shell/page.tsx` | `AppDocument page={null}`, noindex; offline fallback for the service worker |
 | `/shell/assets.json` | `app/shell/assets.json/route.ts` | `getSharedAssets()`: logos and covers the service worker caches on install |
 | `/test/`, `/test/player/` | `app/test/**` | Playgrounds |
-| 404 | `app/global-not-found.tsx` → `NotFound` | Static `404.html`; also redirects old `.html` URLs on the client |
+| 404 | `app/global-not-found.tsx` → `NotFound` | Static `404.html`, one for the whole site: a full document for the default book (`<html lang>`, title from `metadata`, the message as `<h1>`, the list of songbooks). In the browser `NotFound` switches to the book of the reader (path, saved book, browser language) and sets `document.title` in its language. Also redirects old `.html` URLs on the client; on such an address an inline script of the head sets `data-not-found-pending` on `<html>` and CSS hides the page until the check is done, so the 404 text does not flash before the redirect |
 | `/en/<slug>.html` | `scripts/postbuild.js` | Meta-refresh redirects to the new URLs |
-| `/sitemap.xml`, `/robots.txt`, `/manifest.json` | `app/sitemap.ts`, `app/robots.ts`, `app/manifest.json/route.ts` | `robots` disallows `/data/` and `/shell/` |
+| `/sitemap.xml`, `/robots.txt`, `/manifest.json` | `app/sitemap.ts`, `app/robots.ts`, `app/manifest.json/route.ts` | `robots` disallows `/*/search/`, `/data/` and `/shell/`; hidden books are not disallowed (they are `noindex`) |
 | `/sw.js`, `/images/**` | `public/` | Service worker and static files |
 
 ---
@@ -113,14 +117,14 @@ Example: a `favorites` page with data `{ book, items }`.
    - Add `| TEnvelope<'favorites', TFavoritesData>` to `TPageData`.
 3. **URL table** (`other/router/routes.ts`): add `FAVORITES: SONGBOOK_PAGE.FAVORITES` to `ROUTE_KIND` and `[ROUTE_KIND.FAVORITES]: { path: SONGBOOK_PAGE.FAVORITES }` to `ROUTES`, before `item`. The `TRoute` variant, `parsePath`, `parseDataFile`, `getRouteFile` and `getRoutePath` follow from it.
    - ⚠ A root segment shadows a song slug with the same name. `about` is taken too: it is the reserved slug of the About page item (`ABOUT_PAGE_SLUG`).
-4. **Metadata** (`other/metadata/getFavoritesPageMeta.ts`): `({ params }) => Promise<Metadata>`, like `getContentsPageMeta`. Pass `page: SONGBOOK_PAGE.FAVORITES` to `getPageMeta` so canonical/hreflang are right.
+4. **Metadata** (`other/metadata/getFavoritesPageMeta.ts`): `({ params }) => Promise<Metadata>`, like `getContentsPageMeta`. Pass `page: SONGBOOK_PAGE.FAVORITES` to `getPageMeta` so canonical/hreflang are right, and `pageName` so the title is the page's own (see "Head and headings of index pages").
 5. **Route object** (`lib/pageData/routes/favorites.tsx`), then one line in `SERVER_ROUTES` (`routes/index.ts`; TypeScript errors until you add it):
    ```ts
    export const favoritesRoute = defineRootPage(ROUTE_KIND.FAVORITES, {
      data: (bookId, book) => ({ book, items: getFavorites(bookId) }),
-     ldKey: 'FAVORITES_PAGE',           // JSON-LD from `<key>.SCHEMA.*` (add the group to `TLdJsonPageKey`); omit for none
+     ldKey: 'FAVORITES_PAGE',           // JSON-LD from `<key>.SCHEMA.NAME`, `<key>.HEAD.DESCRIPTION`, `<key>.LINK_FULL_TITLE` (add the group to `TLdJsonPageKey`); omit for none
      meta: getFavoritesPageMeta,
-     sitemap: { priority: 0.8 }         // omit to keep the page out of the sitemap
+     sitemap: true                      // omit to keep the page out of the sitemap (noindex pages, e.g. `other`)
    });
    ```
    - Do **all** server work in `data`, e.g. markdown → HTML or file reads.
@@ -153,9 +157,42 @@ Example: a `favorites` page with data `{ book, items }`.
 
 **Expensive data** (scans every song file, like audio): keep its data file out of the book folder, because in dev that would slow every data request. Give the `ROUTES` entry `file: '<segment>/index'` and create `app/data/[bookId]/<segment>/[file]/route.ts` with `defineDataHandler('<segment>')`. The audio handler is the template. The bundle includes it automatically.
 
+## Head and headings of index pages
+
+The rules for the songbook list, contents, a-z, authors and search. `tests/build/pages.test.ts` checks them on the built HTML: no two pages of a book share a `<title>`, every page has exactly one `<h1>` (search has none; a markdown page has the one its songbook text gives it, or none), no heading is empty, the description of an index page is 120 to 155 characters long.
+
+| What | Rule | Code |
+|---|---|---|
+| `<title>` | `{Page name} – {Book} \| Kirtan Site`. The page name is `<KEY>.LINK_FULL_TITLE` (search: `FOOTER.SEARCH`), the book is `title_full_short`, else `title` (`getBookName`) | `pageName` option of `getPageMeta`, `getBookPageTitle` |
+| `<title>` of the songbook list | The home page of a language. In a primary book: `Kirtan Site – {BOOK_LIST_PAGE.HEAD.TITLE}`, without the site name at the end. In a legacy or hidden book: `{Book} \| Kirtan Site`, so the editions of a language differ | `getBookListPageMeta.ts` |
+| Description | `<KEY>.HEAD.DESCRIPTION` is a template: `{book}` and `{count}` (songs of the book) are filled in. One text for the head, Open Graph and JSON-LD; there is no `SCHEMA.DESCRIPTION` for these pages. Keep every language inside 120–155 characters for the longest and the shortest book name. Texts that put a number before a noun must not need agreement (`Всего песен: {count}`) | `getPageDescription(bookId, key)` |
+| `author` meta | None on index pages. Only a song page names an author | `getCommonMeta.ts` |
+| JSON-LD | `CollectionPage` + `BreadcrumbList` (book → page; none on the book root). No `ItemList` of the listed songs or books: plain links give no search feature and only repeat the HTML list | `LdJson.tsx`, `ldKey` in `rootPage.tsx` |
+| Headings | One `<h1>` per page: the page name (`IndexPage__heading`, `Contents__title`, `AZ__title`). The songbook list and `/other/` have no title in the design, so their `<h1>` is `.visually-hidden`. Group names (sections, letters, authors) are `<h2>`. Rows (`ContentItem`, `IndexLink`), book tiles (`BookCard`) and the book name above the `<h1>` (`BookDescription`) are not headings; their SCSS keeps the old look | components + SCSS |
+| Breadcrumb on an item page | The book line above the title (`ContentPage__book`) is a link to the contents of the book. It keeps the look of the line; the underline shows on hover and focus | `ContentShell.tsx` |
+
+## Author pages
+
+The rules for `/en/authors/<authorId>/`. `tests/build/pages.test.ts` checks the head rules on the built HTML; `tests/ui/all-views.test.tsx` checks that the author line of every song leads to the page of its author.
+
+| What | Rule | Code |
+|---|---|---|
+| Two orders | One page per author (`author`). Page data and the static HTML have the songs by first line; the order by title is a client feature of the view: `AuthorView` sorts a copy of the items with `compareFirstLines` on the titles (stable, so songs with one title keep the first-line order). The order is component state only: not stored, not in the URL; the view is keyed by its path, so every author page opens by first line | `components/app/views/AuthorView.tsx` |
+| Switch of the order | Under the name: a segmented control as `PlaylistSort` of the audio page, with its words (`AUDIO_PAGE.SHOW_FIRST_LINES`, `SHOW_TITLES`): a `radiogroup` of two visually hidden radio inputs and a sliding thumb, which only slides after a pick of the user (`AuthorSort--animated`) | `components/authors/AuthorSort.tsx` |
+| View | The link back to all authors (`AUTHOR_PAGE.ALL_AUTHORS` after a back chevron: the mirrored `icon-chevron-right`, `aria-hidden`), the name (`<h1>`, the only heading), the switch of the order, then the list. The number of songs is not shown | `AuthorView.tsx`, `components/authors/AuthorHeader.tsx` |
+| Row of the list | The row of the contents (`ContentItem`): a link to the song with the first line, the `♪` sign of a recording and the page of the paper songbook. A row shows what the list is sorted by, and the other name of the song is its tooltip: the first line with the title as tooltip, or, sorted by title, the title with the first line as tooltip. The swap for first lines is made in the view: page data keeps `title` and `aliasName` as they are, because the head and JSON-LD read them. A row is not a heading | `components/authors/AuthorSongs.tsx` |
+| Order of the songs | By first line (the order of `authors.json`); by title when the switch says so | `getBookAuthors`, `AuthorView.tsx` |
+| `<title>` | Primary book: `AUTHOR_PAGE.HEAD.TITLE` with `{author}` (`Songs by {author} – lyrics and translations`). Legacy edition: `{Author} – {Book}`, so the editions of a language differ. Then ` \| Kirtan Site`, left out when the title is over 60 characters with it (most titles of a primary book). Languages that decline a name put it first, in the nominative (`{author} – песни: …`) | `getAuthorTitle` in `getAuthorPageMeta.ts` |
+| Description | `AUTHOR_PAGE.HEAD.DESCRIPTION` with `{author}` and `{count}`, then `: ` and first lines of songs, as many whole ones as fit 155 characters; `…` when not every song is named. The count is in brackets, so the text needs no agreement and is a full sentence with one song. First lines, not titles (people search by first line, titles repeat). Songs with a recording are named first, then the rest, both in the order of the page; a first line that does not fit is left out and the shorter ones after it are tried (`skipLong` of `listDescription`). One text for the head, Open Graph and JSON-LD | `getAuthorDescription` |
+| hreflang, canonical, sitemap | As an index page: "Canonical, hreflang and the sitemap" in `paths.instructions.md` | `getPageMeta`, `hasPage` |
+| JSON-LD | `CollectionPage` → `about`: a `Person` (`<page>#person`; `alternateName` is the spelling without diacritics, when it differs) → `mainEntity`: an `ItemList` of the songs in page order, each the `#composition` node of the canonical page of the song → `BreadcrumbList` (book → authors → author). A song page names the same `Person` as `composer` and `lyricist`, with the URL of the author page (of the canonical book of the song when that book has the author) | `LdJsonAuthor.tsx` (`getAuthorPersonId`), `LdJsonSong.tsx` |
+| All-authors page | `/en/authors/`. A row per author that has a page, with the look of the contents (`ContentItem` classes): the name, the number of songs where the contents have the page number (its tooltip is `BOOK_LIST_PAGE.SONG_COUNT`) and a chevron; the row opens the page of the author. The songs are not listed here. A book spells an author in one way (`pnpm run validation` fails on two names of one author in a book), so a group is an author: one row. A book with `no_authors_page` has no all-authors page at all (`list` of `authors.tsx` is empty for it), and the link to the page at the end of the contents and of the A–Z list is left out there (`hasAuthors` of `Contents` and `AZ`, from `book.no_authors_page`). An author without a page is not shown. Songs without an author stay behind the Shift+A toggle (`UnknownAuthors`, a `ContentGroup`) | `AuthorsView.tsx`, `components/authors/AuthorList.tsx` |
+| Links to the page | Page data carries the id, because a view cannot read `source/authors.json`: `authorId` of a song (`TSongData`) and of a group of the all-authors page (`TContentGroup`); no key when the author has no page. The author line of a song (`SongHeader`) and the row of the all-authors page (`AuthorList`) link to the page. Without an id the author line is plain text | `lib/pageData/routes/item.tsx`, `authors.tsx` |
+| Look of the links | Underlined and of regular weight (author line, link back): a link is recognisable without colour. `common.scss` removes the underline of every `a:link`, so these rules double the class (`& &__all`) to win | `SongHeader.scss`, `AuthorHeader.scss` |
+
 ## Recipe B — page with a parameter (`/en/<segment>/<id>/`)
 
-Template: `audio-singer`.
+Template: `audio-singer`. `author` is a second example: its index (`authors`) keeps a data file in the book folder, so only the pages with the parameter are in the new folder and step 2 needs no `file` for the index.
 
 1. **`types/pageData.ts`:** a `TEnvelope<'x-item', TXItemData>`.
 2. **`routes.ts`:** add `X_INDEX` and `X_ITEM: 'x-item'` to `ROUTE_KIND`, then to `ROUTES`, before `item`:

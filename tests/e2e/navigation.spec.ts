@@ -127,7 +127,7 @@ test('a link opens the page from its data file, without a document load, and upd
   await expect(page).toHaveURL(pathOf(song));
   await expect(page.locator('h1')).toContainText(song.data.song.title[0].trim());
   await expect(page).toHaveTitle(song.head.title);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(pathOf(song), page.url()).href);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new URL(song.head.canonical, page.url()).href);
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', song.head.description);
   expect(dataRequests).toContain(`/data/${song.route.bookId}/${song.route.slug}.json`);
   expect(await isSameDocument()).toBe(true);
@@ -239,6 +239,20 @@ test('a key to a page outside the app (export) loads it as a new document', asyn
   await expect(page).toHaveURL(`/${contents.route.bookId}/export/`);
   await expect(page.locator('h1').first()).toBeVisible();
   expect(await isSameDocument()).toBe(false);
+});
+
+test('Shift+A in a book without author pages ends on the 404 page', async ({ page }) => {
+  allowErrors(/Failed to load resource.*404/);
+  const bookId = getBookIds().find((id) => !getBookPages(id).some((candidate) => candidate.kind === 'authors'));
+  expect(bookId, 'a book without author pages in the build').toBeTruthy();
+
+  await page.goto(`/${bookId}/contents/`);
+  await waitForApp(page);
+
+  await page.keyboard.press('Shift+A');
+
+  await expect(page).toHaveURL(`/${bookId}/authors/`);
+  await expect(page.locator('.NotFoundPage__list a').first()).toBeVisible();
 });
 
 test('h opens and closes the list of keys', async ({ page }) => {

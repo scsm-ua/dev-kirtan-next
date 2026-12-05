@@ -2,15 +2,18 @@
   "lv": {
     "A_Z_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Indeksu saraksts A-Z"
+        "DESCRIPTION": "Dziesmu grāmatas “{book}” pirmo rindiņu rādītājs: atrodiet dziesmu vai lūgšanu pēc tās pirmajiem vārdiem, no A līdz Z. Dziesmu skaits: {count}."
       },
       "SCHEMA": {
-        "NAME": "Vaišnavu dziesmu krājums A–Z",
-        "DESCRIPTION": "Pārlūkojiet alfabētisku Vaišnavu bhadžanu un kirtanu rādītāju."
+        "NAME": "Vaišnavu dziesmu krājums A–Z"
       },
       "LINK_FULL_TITLE": "Pirmo rindiņu rādītājs"
     },
     "AUDIO_PAGE": {
+      "HEAD": {
+        "SINGER_TITLE": "{singer} – kīrtanu audioieraksti",
+        "SINGER_DESCRIPTION": "{singer} — kīrtanu un bhadžanu audioieraksti ({count})"
+      },
       "SCHEMA": {
         "NAME": "Vaišnavu dziesmu krājums – Kīrtanu audioieraksti",
         "DESCRIPTION": "Klausieties vaišnavu bhadžanu un kīrtanu audioierakstus."
@@ -24,22 +27,28 @@
     },
     "AUTHORS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Autoru saraksts"
+        "DESCRIPTION": "Dziesmas pēc autoriem grāmatā “{book}”: vaišnavu dziesmas un lūgšanas zem to svēto vārdiem, kuri tās sacerējuši. Dziesmu skaits: {count}."
       },
       "SCHEMA": {
-        "NAME": "Vaišnavu dziesmu krājums – Autori",
-        "DESCRIPTION": "Atklājiet vāišnavu bhadžanu un kīrtanu autorus."
+        "NAME": "Vaišnavu dziesmu krājums – Autori"
       },
       "LINK_FULL_TITLE": "Autoru saraksts",
       "UNKNOWN_AUTHOR": "Nezināms autors"
     },
+    "AUTHOR_PAGE": {
+      "HEAD": {
+        "TITLE": "{author} – dziesmas: teksti un tulkojumi",
+        "DESCRIPTION": "{author} — vaišnavu dziesmas ar tekstiem un tulkojumiem ({count})"
+      },
+      "ALL_AUTHORS": "Visi autori"
+    },
     "BOOK_LIST_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Pieejamo dziesmu grāmatu saraksts"
+        "TITLE": "Vaišnavu dziesmu grāmatas: teksti, tulkojumi, audio",
+        "DESCRIPTION": "Šrī Čaitanja Sarasvat Matha vaišnavu dziesmu grāmatas vairākās valodās: kīrtanu, bhadžanu un lūgšanu teksti, tulkojumi, vārdu skaidrojumi un audioieraksti."
       },
       "SCHEMA": {
-        "NAME": "Vaišnavu dziesmu krājumi",
-        "DESCRIPTION": "Pieejamo Vaišnavu dziesmu grāmatu saraksts ar tekstiem un tulkojumiem."
+        "NAME": "Vaišnavu dziesmu krājumi"
       },
       "SONG_COUNT": "dziesmas",
       "OTHER_SONGBOOKS": "Citas dziesmu grāmatas...",
@@ -53,11 +62,10 @@
     },
     "CONTENTS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Saturs"
+        "DESCRIPTION": "Dziesmu grāmatas “{book}” saturs: vaišnavu dziesmas un lūgšanas pa nodaļām, ar tekstiem, tulkojumiem un audioierakstiem. Dziesmu skaits: {count}."
       },
       "SCHEMA": {
-        "NAME": "Vaišnavu dziesmu krājums – Saturs",
-        "DESCRIPTION": "Vaišnava dziesmu grāmatas saturs."
+        "NAME": "Vaišnavu dziesmu krājums – Saturs"
       },
       "LINK_FULL_TITLE": "Saturs pēc nosaukumiem"
     },
@@ -103,8 +111,19 @@
       "NEXT": "Nākošais",
       "AUDIO_CAPTION": "Klausies audio:",
       "AUDIO_OFFLINE_CAPTION": "Audio bezsaistes režīmā nav pieejams",
-      "META_DESCRIPTION": "{title} — vaišnavu dziesma ar vārdiem, tulkojumu latviešu valodā un skaidrojumu vārdu pa vārdam. Autors — {author}. No grāmatas «{book}».",
-      "META_DESCRIPTION_NO_AUTHOR": "{title} — vaišnavu dziesma ar vārdiem, tulkojumu latviešu valodā un skaidrojumu vārdu pa vārdam. No grāmatas «{book}»."
+      "META_DESCRIPTION": {
+        "SONG": "Vaišnavu dziesma",
+        "SONG_BY": "Vaišnavu dziesma, autors — {author}",
+        "PRANAM_MANTRA": "Pranām mantra",
+        "PRANAM_MANTRA_BY": "Pranām mantra, autors — {author}",
+        "PRAYER": "Vaišnavu lūgšana",
+        "PRAYER_BY": "Vaišnavu lūgšana, autors — {author}",
+        "LYRICS": "vārdi",
+        "TRANSLATION": "tulkojums latviešu valodā",
+        "WORD_BY_WORD": "skaidrojums vārdu pa vārdam",
+        "AUDIO": "audioieraksti",
+        "BOOK": "No grāmatas «{book}»"
+      }
     },
     "DISPLAY_MODE_MENU": {
       "SHOW_ALL": "Rādīt visu",
@@ -158,6 +177,21 @@
         "SUBMIT": "Nosūtīt atsauksmi"
       }
     },
+    "PLAYER": {
+      "PLAY": "Atskaņot",
+      "PAUSE": "Pauzēt",
+      "PLAYBACK_ERROR": "Atskaņošanas kļūda, mēģiniet vēlreiz",
+      "NOW_PLAYING": "Pašlaik skan",
+      "SHOW_IN_LIST": "Rādīt sarakstā",
+      "PREVIOUS_TRACK": "Iepriekšējais ieraksts",
+      "NEXT_TRACK": "Nākamais ieraksts",
+      "BACK_SECONDS": "{seconds} sekundes atpakaļ",
+      "FORWARD_SECONDS": "{seconds} sekundes uz priekšu",
+      "CLOSE": "Aizvērt atskaņotāju",
+      "POSITION": "Atskaņošanas pozīcija",
+      "DOWNLOAD": "Lejupielādēt",
+      "OPEN_ON_SOUNDCLOUD": "Atvērt SoundCloud"
+    },
     "OFFLINE": {
       "AVAILABLE": "Saglabāts",
       "NOT_SAVED": "Nav saglabāts",
@@ -174,15 +208,18 @@
   "en": {
     "A_Z_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Index list A-Z"
+        "DESCRIPTION": "Index of first lines of {book}: find any of its {count} Vaishnava songs and prayers by the words it begins with, from A to Z."
       },
       "SCHEMA": {
-        "NAME": "Vaishnava Songbook A–Z",
-        "DESCRIPTION": "Browse an alphabetical index of Vaishnava bhajans and kirtans."
+        "NAME": "Vaishnava Songbook A–Z"
       },
       "LINK_FULL_TITLE": "Index of first lines"
     },
     "AUDIO_PAGE": {
+      "HEAD": {
+        "SINGER_TITLE": "{singer} – kirtan audio recordings",
+        "SINGER_DESCRIPTION": "{singer} – kirtan and bhajan audio recordings ({count})"
+      },
       "SCHEMA": {
         "NAME": "Vaishnava Songbook – Kirtan audio recordings",
         "DESCRIPTION": "Listen to audio recordings of Vaishnava bhajans and kirtans."
@@ -196,22 +233,28 @@
     },
     "AUTHORS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Authors list"
+        "DESCRIPTION": "Songs by author in {book}: {count} Vaishnava songs and prayers grouped under the names of the saints who composed them."
       },
       "SCHEMA": {
-        "NAME": "Vaishnava Songbook – Authors",
-        "DESCRIPTION": "Discover authors of Vaishnava bhajans and kirtans."
+        "NAME": "Vaishnava Songbook – Authors"
       },
       "LINK_FULL_TITLE": "Songs by author",
       "UNKNOWN_AUTHOR": "Unknown author"
     },
+    "AUTHOR_PAGE": {
+      "HEAD": {
+        "TITLE": "Songs by {author} – lyrics and translations",
+        "DESCRIPTION": "Vaishnava songs by {author} with lyrics and translations ({count})"
+      },
+      "ALL_AUTHORS": "All authors"
+    },
     "BOOK_LIST_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "List of available songbooks"
+        "TITLE": "Vaishnava songbooks: lyrics, translations, audio",
+        "DESCRIPTION": "Vaishnava songbooks of Sri Chaitanya Saraswat Math in several languages: lyrics of kirtans and bhajans, translations and audio recordings."
       },
       "SCHEMA": {
-        "NAME": "Vaishnava Songbooks",
-        "DESCRIPTION": "List of available Vaishnava songbooks with lyrics and translations."
+        "NAME": "Vaishnava Songbooks"
       },
       "SONG_COUNT": "songs",
       "OTHER_SONGBOOKS": "Other songbooks...",
@@ -225,11 +268,10 @@
     },
     "CONTENTS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Contents"
+        "DESCRIPTION": "Contents of {book}: {count} Vaishnava songs and prayers listed by section, with lyrics, translations and audio recordings."
       },
       "SCHEMA": {
-        "NAME": "Vaishnava Songbook – Contents",
-        "DESCRIPTION": "Contents of the Vaishnava songbook."
+        "NAME": "Vaishnava Songbook – Contents"
       },
       "LINK_FULL_TITLE": "Contents by titles"
     },
@@ -275,8 +317,19 @@
       "NEXT": "Next",
       "AUDIO_CAPTION": "Listen to recordings:",
       "AUDIO_OFFLINE_CAPTION": "No audio in offline mode",
-      "META_DESCRIPTION": "{title} — a Vaiṣṇava song by {author} with lyrics, English translation and word-by-word meaning. From {book}.",
-      "META_DESCRIPTION_NO_AUTHOR": "{title} — a Vaiṣṇava song with lyrics, English translation and word-by-word meaning. From {book}."
+      "META_DESCRIPTION": {
+        "SONG": "A Vaiṣṇava song",
+        "SONG_BY": "A Vaiṣṇava song by {author}",
+        "PRANAM_MANTRA": "A praṇām mantra",
+        "PRANAM_MANTRA_BY": "A praṇām mantra by {author}",
+        "PRAYER": "A Vaiṣṇava prayer",
+        "PRAYER_BY": "A Vaiṣṇava prayer by {author}",
+        "LYRICS": "lyrics",
+        "TRANSLATION": "English translation",
+        "WORD_BY_WORD": "word-by-word meaning",
+        "AUDIO": "audio recordings",
+        "BOOK": "From {book}"
+      }
     },
     "DISPLAY_MODE_MENU": {
       "SHOW_ALL": "Show all",
@@ -330,6 +383,21 @@
         "SUBMIT": "Submit Feedback"
       }
     },
+    "PLAYER": {
+      "PLAY": "Play",
+      "PAUSE": "Pause",
+      "PLAYBACK_ERROR": "Playback error, try again",
+      "NOW_PLAYING": "Now playing",
+      "SHOW_IN_LIST": "Show in list",
+      "PREVIOUS_TRACK": "Previous track",
+      "NEXT_TRACK": "Next track",
+      "BACK_SECONDS": "Back {seconds} seconds",
+      "FORWARD_SECONDS": "Forward {seconds} seconds",
+      "CLOSE": "Close player",
+      "POSITION": "Playback position",
+      "DOWNLOAD": "Download",
+      "OPEN_ON_SOUNDCLOUD": "Open on SoundCloud"
+    },
     "OFFLINE": {
       "AVAILABLE": "Available offline",
       "NOT_SAVED": "Not saved",
@@ -346,15 +414,18 @@
   "es": {
     "A_Z_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Lista de índices A-Z"
+        "DESCRIPTION": "Índice de primeras líneas de {book}: encuentra cualquiera de sus {count} canciones y oraciones vaishnavas por sus primeras palabras, de la A a la Z."
       },
       "SCHEMA": {
-        "NAME": "Cancionero Vaishnava A–Z",
-        "DESCRIPTION": "Explora un índice alfabético de bhajans y kirtans Vaishnavas."
+        "NAME": "Cancionero Vaishnava A–Z"
       },
       "LINK_FULL_TITLE": "Índice de primeras líneas"
     },
     "AUDIO_PAGE": {
+      "HEAD": {
+        "SINGER_TITLE": "{singer} – grabaciones de audio de kirtans",
+        "SINGER_DESCRIPTION": "{singer} – grabaciones de audio de kirtans y bhajans ({count})"
+      },
       "SCHEMA": {
         "NAME": "Cancionero Vaishnava – Grabaciones de audio de kirtans",
         "DESCRIPTION": "Escucha grabaciones de audio de bhajans y kirtans vaishnavas."
@@ -368,22 +439,28 @@
     },
     "AUTHORS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Lista de autores"
+        "DESCRIPTION": "Canciones por autor en {book}: {count} canciones y oraciones vaishnavas agrupadas bajo los nombres de los santos que las compusieron."
       },
       "SCHEMA": {
-        "NAME": "Cancionero Vaishnava – Autores",
-        "DESCRIPTION": "Descubra a los autores de bhajans y kirtans vaisnavas."
+        "NAME": "Cancionero Vaishnava – Autores"
       },
       "LINK_FULL_TITLE": "Lista de autores",
       "UNKNOWN_AUTHOR": "Autor desconocido"
     },
+    "AUTHOR_PAGE": {
+      "HEAD": {
+        "TITLE": "Canciones de {author} – letras y traducciones",
+        "DESCRIPTION": "Canciones vaishnavas de {author} con letras y traducciones ({count})"
+      },
+      "ALL_AUTHORS": "Todos los autores"
+    },
     "BOOK_LIST_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Lista de cancioneros disponibles"
+        "TITLE": "Cancioneros vaishnavas: letras, traducciones, audio",
+        "DESCRIPTION": "Cancioneros vaishnavas de Sri Chaitanya Saraswat Math en varios idiomas: letras de kirtans y bhajans, traducciones y grabaciones de audio."
       },
       "SCHEMA": {
-        "NAME": "Cancioneros Vaishnavas",
-        "DESCRIPTION": "Lista de los cancioneros Vaishnavas disponibles con letras y traducciones."
+        "NAME": "Cancioneros Vaishnavas"
       },
       "SONG_COUNT": "canciones",
       "OTHER_SONGBOOKS": "Otros cancioneros...",
@@ -397,11 +474,10 @@
     },
     "CONTENTS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Contenido"
+        "DESCRIPTION": "Contenido de {book}: {count} canciones y oraciones vaishnavas ordenadas por secciones, con letras, traducciones y grabaciones de audio."
       },
       "SCHEMA": {
-        "NAME": "Cancionero Vaishnava – Contenido",
-        "DESCRIPTION": "Resumen del contenido de la colección de cancioneros Vaishnavas."
+        "NAME": "Cancionero Vaishnava – Contenido"
       },
       "LINK_FULL_TITLE": "Contenido por títulos"
     },
@@ -447,8 +523,19 @@
       "NEXT": "Próxima",
       "AUDIO_CAPTION": "Escuchar audio:",
       "AUDIO_OFFLINE_CAPTION": "Sin audio en modo sin conexión",
-      "META_DESCRIPTION": "{title} — una canción vaiṣṇava de {author} con letra, traducción al español y significado palabra por palabra. Del libro «{book}».",
-      "META_DESCRIPTION_NO_AUTHOR": "{title} — una canción vaiṣṇava con letra, traducción al español y significado palabra por palabra. Del libro «{book}»."
+      "META_DESCRIPTION": {
+        "SONG": "Una canción vaiṣṇava",
+        "SONG_BY": "Una canción vaiṣṇava de {author}",
+        "PRANAM_MANTRA": "Un praṇām mantra",
+        "PRANAM_MANTRA_BY": "Un praṇām mantra de {author}",
+        "PRAYER": "Una oración vaiṣṇava",
+        "PRAYER_BY": "Una oración vaiṣṇava de {author}",
+        "LYRICS": "letra",
+        "TRANSLATION": "traducción al español",
+        "WORD_BY_WORD": "significado palabra por palabra",
+        "AUDIO": "grabaciones de audio",
+        "BOOK": "Del libro «{book}»"
+      }
     },
     "DISPLAY_MODE_MENU": {
       "SHOW_ALL": "Mostrar todo",
@@ -502,6 +589,21 @@
         "SUBMIT": "Enviar comentarios"
       }
     },
+    "PLAYER": {
+      "PLAY": "Reproducir",
+      "PAUSE": "Pausar",
+      "PLAYBACK_ERROR": "Error de reproducción, inténtalo de nuevo",
+      "NOW_PLAYING": "En reproducción",
+      "SHOW_IN_LIST": "Mostrar en la lista",
+      "PREVIOUS_TRACK": "Pista anterior",
+      "NEXT_TRACK": "Pista siguiente",
+      "BACK_SECONDS": "Retroceder {seconds} segundos",
+      "FORWARD_SECONDS": "Avanzar {seconds} segundos",
+      "CLOSE": "Cerrar el reproductor",
+      "POSITION": "Posición de reproducción",
+      "DOWNLOAD": "Descargar",
+      "OPEN_ON_SOUNDCLOUD": "Abrir en SoundCloud"
+    },
     "OFFLINE": {
       "AVAILABLE": "Guardado",
       "NOT_SAVED": "No guardado",
@@ -518,15 +620,18 @@
   "ru": {
     "A_Z_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Индексная страница А-Я"
+        "DESCRIPTION": "Указатель первых строк сборника «{book}»: найдите вайшнавскую песню или молитву по её первым словам, от А до Я. Всего песен: {count}."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавский песенник А-Я",
-        "DESCRIPTION": "Просмотрите алфавитный индекс вайшнавских бхаджанов и киртанов."
+        "NAME": "Вайшнавский песенник А-Я"
       },
       "LINK_FULL_TITLE": "Указатель первых строк"
     },
     "AUDIO_PAGE": {
+      "HEAD": {
+        "SINGER_TITLE": "{singer} – аудиозаписи киртанов",
+        "SINGER_DESCRIPTION": "{singer} — аудиозаписи киртанов и бхаджанов ({count})"
+      },
       "SCHEMA": {
         "NAME": "Вайшнавский песенник – Аудиозаписи киртанов",
         "DESCRIPTION": "Слушайте аудиозаписи вайшнавских бхаджанов и киртанов."
@@ -540,22 +645,28 @@
     },
     "AUTHORS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Список авторов"
+        "DESCRIPTION": "Песни по авторам в сборнике «{book}»: вайшнавские песни и молитвы под именами святых, которые их написали. Всего песен: {count}."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавский песенник – Авторы",
-        "DESCRIPTION": "Узнайте об авторах вайшнавских бхаджанов и киртанов."
+        "NAME": "Вайшнавский песенник – Авторы"
       },
       "LINK_FULL_TITLE": "Песни по авторам",
       "UNKNOWN_AUTHOR": "Неизвестный автор"
     },
+    "AUTHOR_PAGE": {
+      "HEAD": {
+        "TITLE": "{author} – песни: тексты и переводы",
+        "DESCRIPTION": "{author} — вайшнавские песни с текстами и переводами ({count})"
+      },
+      "ALL_AUTHORS": "Все авторы"
+    },
     "BOOK_LIST_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Список доступных песенников"
+        "TITLE": "Вайшнавские песенники: тексты, переводы, аудио",
+        "DESCRIPTION": "Вайшнавские песенники Шри Чайтанья Сарасват Матха на нескольких языках: тексты киртанов, бхаджанов и молитв, переводы, пословный перевод и аудиозаписи."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавские песенники",
-        "DESCRIPTION": "Список доступных вайшнавских песенников с текстами и переводами."
+        "NAME": "Вайшнавские песенники"
       },
       "SONG_COUNT": "песен",
       "OTHER_SONGBOOKS": "Другие песенники...",
@@ -569,11 +680,10 @@
     },
     "CONTENTS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Содержание"
+        "DESCRIPTION": "Содержание сборника «{book}»: вайшнавские песни и молитвы по разделам, с текстами, переводами и аудиозаписями. Всего песен: {count}."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавский песенник – Содержание",
-        "DESCRIPTION": "Содержание вайшнавского песенника."
+        "NAME": "Вайшнавский песенник – Содержание"
       },
       "LINK_FULL_TITLE": "Содержание по названиям"
     },
@@ -619,8 +729,19 @@
       "NEXT": "Следующий",
       "AUDIO_CAPTION": "Слушать аудио:",
       "AUDIO_OFFLINE_CAPTION": "В офлайн-режиме аудио недоступно",
-      "META_DESCRIPTION": "{title} — вайшнавская песня с текстом, русским переводом и пословным разбором. Автор — {author}. Из сборника «{book}».",
-      "META_DESCRIPTION_NO_AUTHOR": "{title} — вайшнавская песня с текстом, русским переводом и пословным разбором. Из сборника «{book}»."
+      "META_DESCRIPTION": {
+        "SONG": "Вайшнавская песня",
+        "SONG_BY": "Вайшнавская песня, автор — {author}",
+        "PRANAM_MANTRA": "Пранам-мантра",
+        "PRANAM_MANTRA_BY": "Пранам-мантра, автор — {author}",
+        "PRAYER": "Вайшнавская молитва",
+        "PRAYER_BY": "Вайшнавская молитва, автор — {author}",
+        "LYRICS": "текст",
+        "TRANSLATION": "русский перевод",
+        "WORD_BY_WORD": "пословный разбор",
+        "AUDIO": "аудиозаписи",
+        "BOOK": "Из сборника «{book}»"
+      }
     },
     "DISPLAY_MODE_MENU": {
       "SHOW_ALL": "Показать всё",
@@ -687,6 +808,21 @@
         "SUBMIT": "Отправить отзыв"
       }
     },
+    "PLAYER": {
+      "PLAY": "Воспроизвести",
+      "PAUSE": "Пауза",
+      "PLAYBACK_ERROR": "Ошибка воспроизведения, попробуйте ещё раз",
+      "NOW_PLAYING": "Сейчас играет",
+      "SHOW_IN_LIST": "Показать в списке",
+      "PREVIOUS_TRACK": "Предыдущий трек",
+      "NEXT_TRACK": "Следующий трек",
+      "BACK_SECONDS": "Назад на {seconds} секунд",
+      "FORWARD_SECONDS": "Вперёд на {seconds} секунд",
+      "CLOSE": "Закрыть плеер",
+      "POSITION": "Позиция воспроизведения",
+      "DOWNLOAD": "Скачать",
+      "OPEN_ON_SOUNDCLOUD": "Открыть в SoundCloud"
+    },
     "OFFLINE": {
       "AVAILABLE": "Сохранено",
       "NOT_SAVED": "Не сохранено",
@@ -703,15 +839,18 @@
   "ua": {
     "A_Z_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Індексна сторінка А-Я"
+        "DESCRIPTION": "Покажчик перших рядків збірника «{book}»: знайдіть вайшнавську пісню чи молитву за її першими словами, від А до Я. Усього пісень: {count}."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавський пісенник А-Я",
-        "DESCRIPTION": "Алфавітний покажчик вайшнавських бгаджанів та кіртанів."
+        "NAME": "Вайшнавський пісенник А-Я"
       },
       "LINK_FULL_TITLE": "Покажчик перших рядків"
     },
     "AUDIO_PAGE": {
+      "HEAD": {
+        "SINGER_TITLE": "{singer} – аудіозаписи кіртанів",
+        "SINGER_DESCRIPTION": "{singer} — аудіозаписи кіртанів і бгаджанів ({count})"
+      },
       "SCHEMA": {
         "NAME": "Вайшнавський пісенник – Аудіозаписи кіртанів",
         "DESCRIPTION": "Слухайте аудіозаписи вайшнавських бгаджанів і кіртанів."
@@ -725,22 +864,28 @@
     },
     "AUTHORS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Перелік авторів"
+        "DESCRIPTION": "Пісні за авторами у збірнику «{book}»: вайшнавські пісні та молитви під іменами святих, які їх написали. Усього пісень: {count}."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавський пісенник – Автори",
-        "DESCRIPTION": "Дізнайтеся про авторів вайшнавських бгаджанів та кіртанів."
+        "NAME": "Вайшнавський пісенник – Автори"
       },
       "LINK_FULL_TITLE": "Пісні по авторам",
       "UNKNOWN_AUTHOR": "Невідомий автор"
     },
+    "AUTHOR_PAGE": {
+      "HEAD": {
+        "TITLE": "{author} – пісні: тексти та переклади",
+        "DESCRIPTION": "{author} — вайшнавські пісні з текстами та перекладами ({count})"
+      },
+      "ALL_AUTHORS": "Усі автори"
+    },
     "BOOK_LIST_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Список наявних пісенників"
+        "TITLE": "Вайшнавські пісенники: тексти, переклади, аудіо",
+        "DESCRIPTION": "Вайшнавські пісенники Шрі Чайтанья Сарасват Матху кількома мовами: тексти кіртанів, бгаджанів і молитов, переклади, послівний переклад та аудіозаписи."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавські пісенники",
-        "DESCRIPTION": "Список доступних вайшнавських пісенників із текстами та перекладами."
+        "NAME": "Вайшнавські пісенники"
       },
       "SONG_COUNT": "пісень",
       "OTHER_SONGBOOKS": "Інші пісенники...",
@@ -754,11 +899,10 @@
     },
     "CONTENTS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Зміст"
+        "DESCRIPTION": "Зміст збірника «{book}»: вайшнавські пісні та молитви за розділами, з текстами, перекладами й аудіозаписами. Усього пісень: {count}."
       },
       "SCHEMA": {
-        "NAME": "Вайшнавський пісенник – Зміст",
-        "DESCRIPTION": "Зміст вайшнавського пісенника."
+        "NAME": "Вайшнавський пісенник – Зміст"
       },
       "LINK_FULL_TITLE": "Зміст за назвами"
     },
@@ -804,8 +948,19 @@
       "NEXT": "Наступний",
       "AUDIO_CAPTION": "Слухати аудіо:",
       "AUDIO_OFFLINE_CAPTION": "У офлайн-режимі аудіо недоступне",
-      "META_DESCRIPTION": "{title} — вайшнавська пісня з текстом, українським перекладом і послівним розбором. Автор — {author}. Зі збірки «{book}».",
-      "META_DESCRIPTION_NO_AUTHOR": "{title} — вайшнавська пісня з текстом, українським перекладом і послівним розбором. Зі збірки «{book}»."
+      "META_DESCRIPTION": {
+        "SONG": "Вайшнавська пісня",
+        "SONG_BY": "Вайшнавська пісня, автор — {author}",
+        "PRANAM_MANTRA": "Пранам-мантра",
+        "PRANAM_MANTRA_BY": "Пранам-мантра, автор — {author}",
+        "PRAYER": "Вайшнавська молитва",
+        "PRAYER_BY": "Вайшнавська молитва, автор — {author}",
+        "LYRICS": "текст",
+        "TRANSLATION": "український переклад",
+        "WORD_BY_WORD": "послівний розбір",
+        "AUDIO": "аудіозаписи",
+        "BOOK": "Зі збірки «{book}»"
+      }
     },
     "DISPLAY_MODE_MENU": {
       "SHOW_ALL": "Показати все",
@@ -872,6 +1027,21 @@
         "SUBMIT": "Надіслати відгук"
       }
     },
+    "PLAYER": {
+      "PLAY": "Відтворити",
+      "PAUSE": "Пауза",
+      "PLAYBACK_ERROR": "Помилка відтворення, спробуйте ще раз",
+      "NOW_PLAYING": "Зараз грає",
+      "SHOW_IN_LIST": "Показати у списку",
+      "PREVIOUS_TRACK": "Попередній трек",
+      "NEXT_TRACK": "Наступний трек",
+      "BACK_SECONDS": "Назад на {seconds} секунд",
+      "FORWARD_SECONDS": "Вперед на {seconds} секунд",
+      "CLOSE": "Закрити плеєр",
+      "POSITION": "Позиція відтворення",
+      "DOWNLOAD": "Завантажити",
+      "OPEN_ON_SOUNDCLOUD": "Відкрити в SoundCloud"
+    },
     "OFFLINE": {
       "AVAILABLE": "Збережено",
       "NOT_SAVED": "Не збережено",
@@ -888,15 +1058,18 @@
   "pt": {
     "A_Z_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Índice A-Z"
+        "DESCRIPTION": "Índice de primeiras linhas de {book}: encontre qualquer uma das suas {count} canções e orações vaishnavas pelas primeiras palavras, de A a Z."
       },
       "SCHEMA": {
-        "NAME": "Cancioneiro Vaishnava A–Z",
-        "DESCRIPTION": "Navegue por um índice alfabético de bhajans e kirtans vaisnavas."
+        "NAME": "Cancioneiro Vaishnava A–Z"
       },
       "LINK_FULL_TITLE": "Índice de primeiras linhas"
     },
     "AUDIO_PAGE": {
+      "HEAD": {
+        "SINGER_TITLE": "{singer} – gravações de áudio de kirtans",
+        "SINGER_DESCRIPTION": "{singer} – gravações de áudio de kirtans e bhajans ({count})"
+      },
       "SCHEMA": {
         "NAME": "Cancioneiro Vaishnava – Gravações de áudio de kirtans",
         "DESCRIPTION": "Ouça gravações de áudio de bhajans e kirtans vaishnavas."
@@ -910,22 +1083,28 @@
     },
     "AUTHORS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Lista de autores"
+        "DESCRIPTION": "Canções por autor em {book}: {count} canções e orações vaishnavas agrupadas sob os nomes dos santos que as compuseram."
       },
       "SCHEMA": {
-        "NAME": "Cancioneiro Vaishnava – Autores",
-        "DESCRIPTION": "Descubra os autores dos bhajans e kirtans vaisnavas."
+        "NAME": "Cancioneiro Vaishnava – Autores"
       },
       "LINK_FULL_TITLE": "Canções por autor",
       "UNKNOWN_AUTHOR": "Autor desconhecido"
     },
+    "AUTHOR_PAGE": {
+      "HEAD": {
+        "TITLE": "Canções de {author} – letras e traduções",
+        "DESCRIPTION": "Canções vaishnavas de {author} com letras e traduções ({count})"
+      },
+      "ALL_AUTHORS": "Todos os autores"
+    },
     "BOOK_LIST_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Lista de cancioneiros disponíveis"
+        "TITLE": "Cancioneiros vaishnavas: letras, traduções, áudio",
+        "DESCRIPTION": "Cancioneiros vaishnavas do Sri Chaitanya Saraswat Math em vários idiomas: letras de kirtans e bhajans, traduções e gravações de áudio."
       },
       "SCHEMA": {
-        "NAME": "Cancioneiros Vaishnavas",
-        "DESCRIPTION": "Lista dos cancioneiros vaisnavas disponíveis com letras e traduções."
+        "NAME": "Cancioneiros Vaishnavas"
       },
       "SONG_COUNT": "canções",
       "OTHER_SONGBOOKS": "Outros cancioneiros...",
@@ -939,11 +1118,10 @@
     },
     "CONTENTS_PAGE": {
       "HEAD": {
-        "DESCRIPTION": "Conteúdo"
+        "DESCRIPTION": "Conteúdo de {book}: {count} canções e orações vaishnavas organizadas por seções, com letras, traduções e gravações de áudio."
       },
       "SCHEMA": {
-        "NAME": "Cancioneiro Vaishnava – Conteúdo",
-        "DESCRIPTION": "Conteúdo do cancioneiro vaisnava selecionado."
+        "NAME": "Cancioneiro Vaishnava – Conteúdo"
       },
       "LINK_FULL_TITLE": "Conteúdo por títulos"
     },
@@ -989,8 +1167,19 @@
       "NEXT": "Próximo",
       "AUDIO_CAPTION": "Ouvir áudio:",
       "AUDIO_OFFLINE_CAPTION": "Sem áudio no modo offline",
-      "META_DESCRIPTION": "{title} — uma canção vaiṣṇava de {author} com letra, tradução em português e significado palavra por palavra. Do livro «{book}».",
-      "META_DESCRIPTION_NO_AUTHOR": "{title} — uma canção vaiṣṇava com letra, tradução em português e significado palavra por palavra. Do livro «{book}»."
+      "META_DESCRIPTION": {
+        "SONG": "Uma canção vaiṣṇava",
+        "SONG_BY": "Uma canção vaiṣṇava de {author}",
+        "PRANAM_MANTRA": "Um praṇām mantra",
+        "PRANAM_MANTRA_BY": "Um praṇām mantra de {author}",
+        "PRAYER": "Uma oração vaiṣṇava",
+        "PRAYER_BY": "Uma oração vaiṣṇava de {author}",
+        "LYRICS": "letra",
+        "TRANSLATION": "tradução em português",
+        "WORD_BY_WORD": "significado palavra por palavra",
+        "AUDIO": "gravações de áudio",
+        "BOOK": "Do livro «{book}»"
+      }
     },
     "DISPLAY_MODE_MENU": {
       "SHOW_ALL": "Mostrar tudo",
@@ -1043,6 +1232,21 @@
         },
         "SUBMIT": "Enviar feedback"
       }
+    },
+    "PLAYER": {
+      "PLAY": "Reproduzir",
+      "PAUSE": "Pausar",
+      "PLAYBACK_ERROR": "Erro de reprodução, tente novamente",
+      "NOW_PLAYING": "Em reprodução",
+      "SHOW_IN_LIST": "Mostrar na lista",
+      "PREVIOUS_TRACK": "Faixa anterior",
+      "NEXT_TRACK": "Próxima faixa",
+      "BACK_SECONDS": "Retroceder {seconds} segundos",
+      "FORWARD_SECONDS": "Avançar {seconds} segundos",
+      "CLOSE": "Fechar o reprodutor",
+      "POSITION": "Posição de reprodução",
+      "DOWNLOAD": "Baixar",
+      "OPEN_ON_SOUNDCLOUD": "Abrir no SoundCloud"
     },
     "OFFLINE": {
       "AVAILABLE": "Salvo",

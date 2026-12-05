@@ -10,7 +10,11 @@ const songbooks = require('../source/songbooks.json');
  * @typedef {Object} SongbookSettings
  * @property {string} repository - git repo URL of the songbook package.
  * @property {boolean} [hidden]
+ * @property {string} [canonical_to] - id of the book whose song pages are the
+ *   canonical ones for the same songs of this book.
  * @property {boolean|{show_micro_thumbnail_on_main?: boolean}} [is_legacy]
+ * @property {boolean} [no_authors_page] - the book has no author pages and is
+ *   left out of source/authors.json.
  * @property {Object} [audio]
  * @property {Object} [audio.filter]
  * @property {Array<string>} [audio.filter.by_title] - person ids; only audio

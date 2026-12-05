@@ -5,6 +5,7 @@ import { SHOW_UNKNOWN_AUTHORS_KEY } from '@/components/authors/UnknownAuthors';
 import { useGlobalHotkeys } from '@/other/hooks/useGlobalHotkeys';
 import { notifyLocationChange } from '@/other/router/location';
 import { navigate } from '@/other/router/navigate';
+import { getBookIds, getBooksMap } from '@/tests/helpers/books';
 
 vi.mock('@/other/router/navigate', () => ({ navigate: vi.fn() }));
 
@@ -143,6 +144,16 @@ describe('useGlobalHotkeys', () => {
 
       expect(sessionStorage.getItem(SHOW_UNKNOWN_AUTHORS_KEY)).toBe('1');
       expect(navigate).toHaveBeenCalledExactlyOnceWith('/en/authors/');
+    });
+
+    // The key is not turned off there: the address has no page, so it ends on the 404.
+    it('opens the address of the authors page in a book without author pages too', () => {
+      const bookId = getBookIds().find((id) => getBooksMap()[id].no_authors_page);
+      renderAt(`/${bookId}/contents/`);
+
+      press('A');
+
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(`/${bookId}/authors/`);
     });
   });
 

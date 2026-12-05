@@ -16,7 +16,7 @@ import type { TViewProps } from '@/components/app/views/types';
  */
 function SongBody({ extras, page }: TViewProps<'song'>) {
   const { bookId, slug } = page.route;
-  const { book, descriptions, nav, song, telegraphUrl } = page.data;
+  const { authorId, book, descriptions, nav, song, telegraphUrl } = page.data;
 
   return (
     <ContentShell
@@ -49,7 +49,7 @@ function SongBody({ extras, page }: TViewProps<'song'>) {
             />
           )}
 
-          <SongHeader bookId={bookId} song={song} />
+          <SongHeader authorId={authorId} bookId={bookId} song={song} />
         </>
       }
       nav={nav}

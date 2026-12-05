@@ -9,11 +9,12 @@ import type { TLayoutChromeProps } from '@/components/common/Layout/LayoutChrome
  */
 function Layout({
   children,
+  head,
   ...chrome
-}: Readonly<TLayoutChromeProps & { children: React.ReactNode }>) {
+}: Readonly<TLayoutChromeProps & { children: React.ReactNode; head?: React.ReactNode }>) {
   return (
     <html lang={getBookLocale(chrome.bookId)}>
-      <DocumentHead />
+      <DocumentHead>{head}</DocumentHead>
 
       <body className="Body">
         <LayoutChrome {...chrome}>{children}</LayoutChrome>

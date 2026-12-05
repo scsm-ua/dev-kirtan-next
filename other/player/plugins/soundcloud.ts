@@ -295,5 +295,5 @@ export const soundCloudPlugin: TPlayerSourcePlugin = {
   type: 'soundcloud',
   match: (url) => /^https?:\/\/([\w-]+\.)?soundcloud\.com\//i.test(url),
   createAdapter: (url, events) => new SoundCloudAdapter(url, events),
-  getAction: (url) => ({ kind: 'link', href: url, label: 'Open on SoundCloud' })
+  getAction: (url) => ({ kind: 'link', href: url, labelKey: 'PLAYER.OPEN_ON_SOUNDCLOUD' })
 };

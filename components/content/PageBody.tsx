@@ -17,7 +17,7 @@ function PageBody({ extras, page }: TViewProps<'page'>) {
       nav={nav}
       page={content.meta?.page}
     >
-      <PageView bodyHtml={content.bodyHtml} />
+      <PageView bodyHtml={content.bodyHtml} title={content.meta.title} />
     </ContentShell>
   );
 }

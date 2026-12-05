@@ -5,6 +5,7 @@ import { SONGBOOK_PAGE } from '@/other/paths';
  *   /data/<bookId>/index.json            book root
  *   /data/<bookId>/<root-page>.json      contents, a-z, authors, search
  *   /data/<bookId>/<slug>.json           song or markdown page
+ *   /data/<bookId>/authors/<authorId>.json songs of one author
  *   /data/<bookId>/audio/index.json      audio index
  *   /data/<bookId>/audio/<singerId>.json singer playlist
  *   /data/<bookId>/bundle.json           all of the above, for offline precaching
@@ -32,6 +33,7 @@ export const ROUTE_KIND = {
   CONTENTS:     SONGBOOK_PAGE.CONTENTS,
   A_Z:          SONGBOOK_PAGE.A_Z,
   AUTHORS:      SONGBOOK_PAGE.AUTHORS,
+  AUTHOR:       'author',
   SEARCH:       SONGBOOK_PAGE.SEARCH,
   AUDIO:        SONGBOOK_PAGE.AUDIO,
   AUDIO_SINGER: 'audio-singer',
@@ -53,6 +55,7 @@ export const ROUTES = {
   [ROUTE_KIND.CONTENTS]:     { path: SONGBOOK_PAGE.CONTENTS },
   [ROUTE_KIND.A_Z]:          { path: SONGBOOK_PAGE.A_Z },
   [ROUTE_KIND.AUTHORS]:      { path: SONGBOOK_PAGE.AUTHORS },
+  [ROUTE_KIND.AUTHOR]:       { path: `${SONGBOOK_PAGE.AUTHORS}/:authorId` },
   [ROUTE_KIND.SEARCH]:       { path: SONGBOOK_PAGE.SEARCH },
   [ROUTE_KIND.AUDIO]:        { path: SONGBOOK_PAGE.AUDIO, file: `${SONGBOOK_PAGE.AUDIO}/index` },
   [ROUTE_KIND.AUDIO_SINGER]: { path: `${SONGBOOK_PAGE.AUDIO}/:singerId` },
@@ -93,7 +96,7 @@ function getFilePattern(def: TRouteDef): string {
 }
 
 /**
- * Folder of the kind's data files inside `/data/<bookId>/`: `''` or `'audio'`.
+ * Folder of the kind's data files inside `/data/<bookId>/`: `''`, `'audio'` or `'authors'`.
  * Each folder has its own JSON handler.
  */
 export function getRouteFolder(kind: TRoute['kind']): string {
@@ -154,7 +157,7 @@ export function getRouteDataUrl(route: TRoute): string {
 }
 
 /**
- * File name relative to `/data/<bookId>/`; audio routes are inside `audio/`.
+ * File name relative to `/data/<bookId>/`; audio routes are inside `audio/`, author pages inside `authors/`.
  */
 export function getRouteFile(route: TRoute): string {
   return `${fillPattern(getFilePattern(ROUTES[route.kind]), route)}.json`;

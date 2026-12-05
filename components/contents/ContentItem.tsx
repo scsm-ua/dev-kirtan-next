@@ -29,9 +29,9 @@ function ContentItem({ bookId, item }: Props) {
     <li className="ContentItem">
       <a href={href} className="ContentItem__link">
         <div className="ContentItem__box">
-          <h6 className={cls} title={aliasName}>
+          <div className={cls} title={aliasName}>
             {title}
-          </h6>
+          </div>
 
           <div className="ContentItem__info">
             {has.audio && (

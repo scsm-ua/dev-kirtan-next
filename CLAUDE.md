@@ -25,11 +25,11 @@ pnpm run test:build           # build:test into .test-output/site/, then tests/b
 pnpm run test:e2e             # Playwright on the existing test build (port 3337) — rebuild first after code changes
 ```
 
-Run steps 1–2 (static checks + `pnpm test`) while coding; `test:build` / `test:e2e` after changes to routing, the service worker, the player or the build.
+Run steps 1–2 (static checks + `pnpm test`) while coding. Do not run a build (`pnpm run build`, `build:test`, `test:build`) or `test:e2e` on your own after a change — they are slow. Run them only when the user asks; after changes to routing, the service worker, the player or the build, say that a `test:build` / `test:e2e` run is advisable instead of starting it.
 
 ## Architecture (big picture)
 
-- **Data pipeline:** `source/songbooks.json` (slug → git repo + per-book settings; key order = site order) → `scripts/` → generated `source/books/<slug>/*.json` and `source/books/songbooks.json`. Never edit generated files under `source/books/` or `source/telegraph-pages.json`. The app reads book info only via `lib/books.ts`.
+- **Data pipeline:** `source/songbooks.json` (slug → git repo + per-book settings; key order = site order) → `scripts/` → generated `source/books/<slug>/*.json` and `source/books/songbooks.json`. Never edit generated files under `source/books/` or `source/telegraph-pages.json`. The app reads book info only via `lib/books.ts`. `source/authors.json` (author slug → the names the books use) is committed and hand-edited; `pnpm run generate-authors-json` updates it after a songbook changes its authors (`README.md`, "Authors"), and the app reads it via `lib/authors.ts`.
 - **Static HTML + JSON SPA:** `next build` with `output: 'export'`, `trailingSlash: true`. A single loader, `loadPageData(route)` in `lib/pageData/` (one route object per kind in `lib/pageData/routes/`), produces each page's `TPageData` (`types/pageData.ts`). It is embedded into the prerendered HTML (`app/[bookId]/**/page.tsx` → `AppDocument`) and also written as `/data/<book>/*.json` (`app/data/**/route.ts`) plus a per-book `bundle.json`. After the first load, the client router (`other/router/`) fetches those JSON files and renders views client-side; the shell and the audio player dock persist across navigations. A service worker (`public/sw.js`) can precache a whole book for offline use, with `/shell/` as fallback.
 - **Content items:** songs and markdown pages share route kind `item` and the `[slug]` route, dispatched through the content-handler registry in `lib/content/`.
 - **All internal URLs** go through `other/paths.ts`.

@@ -23,17 +23,14 @@ describe('songbook indexing', () => {
     }
   });
 
-  it('disallows every hidden book in production', () => {
+  it('does not disallow a hidden book in production: crawlers have to read its noindex', () => {
     vi.stubEnv('NEXT_PUBLIC_ENV', 'production');
     const { rules } = robots();
 
-    expect(rules).toMatchObject({
+    expect(rules).toEqual({
       userAgent: '*',
       allow: '/',
-      disallow: [
-        '/*/search/', '/data/', '/shell/',
-        ...getBookIds().filter((id) => getBooksMap()[id].hidden).map(getSongbookPath)
-      ]
+      disallow: ['/*/search/', '/data/', '/shell/']
     });
   });
 
@@ -60,8 +57,10 @@ describe('songbook indexing', () => {
       ];
       const index = env === 'production' && !getBooksMap()[bookId].hidden;
 
+      const follow = env === 'production';
+
       for (const meta of metas) {
-        expect(meta.robots, bookId).toMatchObject({ index, googleBot: { index } });
+        expect(meta.robots, bookId).toMatchObject({ index, follow, googleBot: { index, follow } });
       }
     }
   });

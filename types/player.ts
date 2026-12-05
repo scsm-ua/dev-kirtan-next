@@ -29,7 +29,8 @@ export type TPlayerSnapshot = {
 export type TPlayerAction = {
   kind: 'link' | 'download';
   href: string;
-  label: string;
+  /** Key of the label in `source/translations.json`. */
+  labelKey: string;
 };
 
 export type TPlayerAdapterEvents = {

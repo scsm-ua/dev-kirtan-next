@@ -3,7 +3,10 @@
     padding: var(--side-padding) 0;
   }
 
-  &__title {}
+  // The <h1> of the page, with the size the title had as an <h3>.
+  &__title {
+    font-size: 22px;
+  }
 
   &__text {
     font-size: 14px;
@@ -22,4 +25,10 @@
     padding: 0;
     list-style-type: none;
   }
+}
+
+// An old `.html` address: hidden while the page looks for the new address
+// (mark set by the inline script, before the first paint).
+html[data-not-found-pending] .Layout {
+  visibility: hidden;
 }

@@ -20,7 +20,7 @@ function BookDescription({ bookDescription }: Props) {
         <BookThumbnail bookId={slug} />
 
         <div className="BookDescription__info">
-          <h3 className="BookDescription__title">{title}</h3>
+          <p className="BookDescription__title">{title}</p>
           <div className="BookDescription__subtitle ellipsis">{subtitle}</div>
         </div>
       </div>

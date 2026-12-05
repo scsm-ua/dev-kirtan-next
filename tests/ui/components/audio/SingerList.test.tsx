@@ -90,12 +90,12 @@ describe('SingerList', () => {
 
       if (nameOf(row) === selected.name) {
         expect(play.tagName).toBe('BUTTON');
-        expect(play.getAttribute('aria-label')).toBe('Play');
+        expect(play.getAttribute('aria-label')).toBe(translate(bookId, 'PLAYER.PLAY'));
       } else {
         expect(play.tagName).toBe('A');
         expect(play.getAttribute('href')).toBe(`${href}?${AUTOPLAY_PARAM}=1`);
         expect(play.getAttribute('rel')).toBe('nofollow');
-        expect(play.getAttribute('aria-label')).toBe('Play');
+        expect(play.getAttribute('aria-label')).toBe(translate(bookId, 'PLAYER.PLAY'));
       }
     });
   });

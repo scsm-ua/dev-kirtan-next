@@ -34,5 +34,5 @@ export const audioSingerRoute: TServerRoute<'audio-singer'> = {
   meta: ({ bookId, singerId }) =>
     getAudioSingerPageMeta({ params: Promise.resolve({ bookId, singerId }) }),
 
-  sitemap: { priority: 0.8 }
+  sitemap: true
 };

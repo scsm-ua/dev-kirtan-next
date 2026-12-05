@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { getBookIds, getBooksMap } from '@/tests/helpers/books';
 import { getSitePath, listSiteFiles, ORIGIN, readSiteFile, resolveSitePath } from '@/tests/helpers/site';
 
 /**
@@ -44,5 +45,24 @@ describe('links in the HTML files of the build', () => {
     }
 
     expect([...broken].map(([target, file]) => `${target} (first in ${file})`)).toEqual([]);
+  });
+
+  // The Shift+A key still opens this address there: it must end on the 404.
+  it('has no authors page, and no link to it, in a book without author pages', () => {
+    const bookIds = getBookIds().filter((bookId) => getBooksMap()[bookId].no_authors_page);
+    expect(bookIds.length).toBeGreaterThan(0);
+
+    for (const bookId of bookIds) {
+      const authorsPath = `/${bookId}/authors/`;
+      const linking = HTML_FILES.filter((file) => file.startsWith(`${bookId}/`)).filter((file) =>
+        [...readSiteFile(file).matchAll(URL_ATTRIBUTES)].some(([, link, content]) =>
+          getSitePath(decodeEntities(link ?? content), getPagePath(file))?.startsWith(authorsPath)
+        )
+      );
+
+      expect(listSiteFiles().filter((file) => file.startsWith(`${bookId}/authors/`)), bookId).toEqual([]);
+      expect(listSiteFiles(`data/${bookId}`).filter((file) => /\/authors[./]/.test(file)), bookId).toEqual([]);
+      expect(linking, bookId).toEqual([]);
+    }
   });
 });

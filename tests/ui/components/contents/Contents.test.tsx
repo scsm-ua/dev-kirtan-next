@@ -22,7 +22,9 @@ beforeAll(async () => {
 function renderContents(bookId: string) {
   const { data } = pages.get(bookId);
   return render(
-    <Contents bookId={bookId} contents={data.groups} hasAudio={data.hasAudio} shortcuts={data.book.shortcuts ?? []} />
+    <Contents bookId={bookId} contents={data.groups} hasAudio={data.hasAudio}
+      hasAuthors={!data.book.no_authors_page}
+      shortcuts={data.book.shortcuts ?? []} />
   );
 }
 
@@ -97,7 +99,7 @@ describe.each(getBookIds())('Contents of %s', (bookId) => {
     );
   });
 
-  it('starts with the A–Z link, then audio and shortcuts, and ends with the authors link', () => {
+  it('starts with the A–Z link, then audio and shortcuts, and ends with the authors link in a book with author pages', () => {
     const { container, getByRole } = renderContents(bookId);
     const { book, hasAudio } = pages.get(bookId).data;
     const links = [...container.querySelectorAll('.IndexLink a')].map((a) => a.getAttribute('href'));
@@ -106,7 +108,7 @@ describe.each(getBookIds())('Contents of %s', (bookId) => {
       getSongbookPagePath(bookId, SONGBOOK_PAGE.A_Z),
       ...(hasAudio ? [getSongbookPagePath(bookId, SONGBOOK_PAGE.AUDIO)] : []),
       ...(book.shortcuts ?? []).map(({ slug }) => getSongPath(bookId, slug)),
-      getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)
+      ...(book.no_authors_page ? [] : [getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)])
     ]);
     expect(getByRole('heading', { level: 1 }).textContent).toBe(translate(bookId, 'CONTENTS_PAGE.LINK_FULL_TITLE'));
   });

@@ -31,7 +31,7 @@ useGlobalHotkeys (hook)  ──► navigate(...)                // client-side n
 | `c` | Navigate to `/{bookId}/contents` |
 | `i` | Navigate to `/{bookId}/a-z` |
 | `s` | Navigate to `/{bookId}/search` |
-| `Shift+A` | On authors page → `kirtan:toggleUnknownAuthors`; otherwise → `/{bookId}/authors` with the unknown-authors block shown (via `sessionStorage` flag) |
+| `Shift+A` | On authors page → `kirtan:toggleUnknownAuthors`; otherwise → `/{bookId}/authors` with the unknown-authors block shown (via `sessionStorage` flag). A book with `no_authors_page` has no such page: the hotkey ends on the 404 there |
 | `l` | On song page → `kirtan:toggleOtherTranslations`; otherwise → `/{bookId}` |
 | `1` `2` `3` | Dispatch `kirtan:setMode` with `{ mode }` payload |
 | `4` `5` `6` | Dispatch `kirtan:setWbwMode` with `{ wbwMode }` payload (hide / inline / classical) |

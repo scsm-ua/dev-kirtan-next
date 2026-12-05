@@ -8,8 +8,10 @@ import {
   saveBookChoice,
   setAudioSort,
   setSongViewMode,
-  setSongWbwMode
+  setSongWbwMode,
+  subscribeSongModes
 } from '@/other/userPreferrences';
+import { DEFAULT_VIEW_MODE, DEFAULT_WBW_MODE } from '@/types/common';
 
 describe('user preferences', () => {
   afterEach(() => {
@@ -64,6 +66,37 @@ describe('user preferences', () => {
     expect(getSongViewMode()).toBe('all');
     expect(getSongWbwMode()).toBe('hide');
     expect(getAudioSort()).toBe('firstLine');
+  });
+
+  it('tells its listeners when a song mode changes, until they unsubscribe', () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeSongModes(listener);
+
+    setSongViewMode('verse');
+    setSongWbwMode('inline');
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    unsubscribe();
+    setSongViewMode('all');
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the song modes for the open page when the storage is blocked', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+
+    expect(getSongViewMode()).toBe(DEFAULT_VIEW_MODE);
+    expect(getSongWbwMode()).toBe(DEFAULT_WBW_MODE);
+
+    setSongViewMode('translation');
+    setSongWbwMode('classical');
+
+    expect(getSongViewMode()).toBe('translation');
+    expect(getSongWbwMode()).toBe('classical');
   });
 
   it('keeps the audio sort for the browser session only', () => {

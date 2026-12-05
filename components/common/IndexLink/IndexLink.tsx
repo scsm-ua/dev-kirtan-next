@@ -26,14 +26,14 @@ function IndexLink({ href, title, compact, icon, withSeparator }: Props) {
 
       <div className="IndexLink__content">
         <a href={href} className="IndexLink__link">
-          <h6 className="IndexLink__title">
+          <div className="IndexLink__title">
             {icon && (
               <span aria-hidden className={classNames('IndexLink__prefix', `IndexLink__prefix--${icon}`)}>
                 {ICON_TEXT[icon] && <span className="IndexLink__badge">{ICON_TEXT[icon]}</span>}
               </span>
             )}
             {title}
-          </h6>
+          </div>
 
           <div className="IndexLink__suffix">
             <span className="IndexLink__icon icon-chevron-right" />

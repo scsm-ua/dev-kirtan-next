@@ -1,6 +1,7 @@
 import { act, render } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import userEvent from '@testing-library/user-event';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import SongText from '@/components/song/SongText/SongText';
 import { translate } from '@/other/i18n';
@@ -72,6 +73,104 @@ const pressHotkey = (name: 'kirtan:setMode' | 'kirtan:setWbwMode', detail: objec
   });
 
 describe('SongText', () => {
+  describe('in the static HTML', () => {
+    /** The HTML the build writes, put into the page as the browser does. */
+    function renderStatic({ bookId, song }: TCase) {
+      const container = document.body.appendChild(document.createElement('div'));
+      container.innerHTML = renderToString(<SongText bookId={bookId} label={LABEL} song={song} />);
+      containers.push(container);
+      return container;
+    }
+
+    // A container that was never hydrated is not known to the cleanup of the testing library.
+    const containers: HTMLElement[] = [];
+    afterEach(() => {
+      containers.splice(0).forEach((container) => container.remove());
+    });
+
+    const hydrate = ({ bookId, song }: TCase, container: HTMLElement) =>
+      render(<SongText bookId={bookId} label={LABEL} song={song} />, { container, hydrate: true });
+
+    it.each([
+      ['without word-by-word', () => plain],
+      ['with word-by-word for every word', () => learnable],
+      ['with word-by-word only as a block', () => classicalOnly]
+    ])('has the verses and the translations of a song %s, whatever the reader saved', (_name, getCase) => {
+      localStorage.setItem(VIEW_KEY, 'verse');
+      localStorage.setItem(WBW_KEY, 'inline');
+      const { song } = getCase();
+
+      const container = renderStatic(getCase());
+
+      expect(container.querySelectorAll('.Verse')).toHaveLength(song.verses.length);
+      expect(container.querySelectorAll('.Collapse[data-state="open"] .VerseText')).toHaveLength(
+        song.verses.filter((verse) => verse.text?.length > 0).length
+      );
+      expect(container.querySelectorAll('.Collapse[data-state="open"] .VerseTranslation')).toHaveLength(
+        song.verses.filter((verse) => verse.translation?.length > 0).length
+      );
+      expect(container.querySelector('.SongText__toggle')).not.toBeNull();
+    });
+
+    it('switches to the saved modes on hydration and mounts the verses anew', () => {
+      const error = vi.spyOn(console, 'error');
+      localStorage.setItem(VIEW_KEY, 'verse');
+      const container = renderStatic(plain);
+      const staticList = container.querySelector('.SongText__list');
+
+      hydrate(plain, container);
+
+      expect(shown()).toMatchObject({ verses: true, translations: false });
+      expect(container.querySelector('.SongText__list')).not.toBe(staticList);
+      // No transition from the default view, and no hydration mismatch.
+      expect(container.querySelector('.SongText').classList.contains('SongText--transition')).toBe(false);
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it.each([
+      ['the per-word view', () => learnable, 'inline', { verses: false, translations: true, wbwBlocks: false, learn: true }],
+      ['the word-by-word blocks', () => learnable, 'classical', { verses: true, translations: true, wbwBlocks: true, learn: false }],
+      ['the blocks of a song without the per-word view', () => classicalOnly, 'classical', { verses: true, translations: true, wbwBlocks: true, learn: false }]
+    ] as const)('opens %s a reader saved on hydration', (_name, getCase, wbw, expected) => {
+      const error = vi.spyOn(console, 'error');
+      localStorage.setItem(WBW_KEY, wbw);
+      const container = renderStatic(getCase());
+      const staticList = container.querySelector('.SongText__list');
+      // The HTML has no word-by-word at all.
+      expect(container.querySelector('.VerseWbw, .LearnVerse')).toBeNull();
+
+      hydrate(getCase(), container);
+
+      expect(shown()).toEqual(expected);
+      expect(container.querySelector('.SongText__list')).not.toBe(staticList);
+      expect(error).not.toHaveBeenCalled();
+      error.mockRestore();
+    });
+
+    it('keeps the verses of the HTML when the reader saved the default modes or nothing', () => {
+      const container = renderStatic(plain);
+      const staticList = container.querySelector('.SongText__list');
+
+      hydrate(plain, container);
+
+      expect(shown()).toMatchObject({ verses: true, translations: true });
+      expect(container.querySelector('.SongText__list')).toBe(staticList);
+    });
+
+    it('keeps the verses mounted when a mode changes after a restore', async () => {
+      localStorage.setItem(VIEW_KEY, 'translation');
+      const container = renderStatic(plain);
+      hydrate(plain, container);
+      const list = container.querySelector('.SongText__list');
+
+      await userEvent.setup().click(container.querySelector('.ThreeModeSwitch .slot.right'));
+
+      expect(shown()).toMatchObject({ verses: true, translations: true });
+      expect(container.querySelector('.SongText__list')).toBe(list);
+    });
+  });
+
   describe('on a song without word-by-word', () => {
     it('shows verses and translations, and the three-mode switch', () => {
       renderSong(plain);

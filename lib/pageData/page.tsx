@@ -27,6 +27,12 @@ export function definePage<K extends TRouteKind>(kind: K) {
     return params as TParams;
   };
 
+  /** Params of every page of this kind that the book has. */
+  const listBookPages = (bookId: string): Array<TParams> => serverRoute.list(bookId).map(toParams);
+
+  /** The same for all books, in site order. */
+  const listAllPages = (): Array<TParams> => getBookIdList().flatMap(listBookPages);
+
   return {
     /**/
     async generateMetadata({ params }: { params: Promise<TParams> }): Promise<Partial<Metadata>> {
@@ -34,15 +40,22 @@ export function definePage<K extends TRouteKind>(kind: K) {
     },
 
     /**
-     * Next calls this once per `bookId` of the root layout; without that
-     * param it lists the pages of every book.
+     * Next calls this once per book, with `{ bookId }` of the root layout:
+     *
+     *   author page, `en`     → [{ bookId: 'en', authorId: 'kalidas' }, …]
+     *   author page, `ru-kdm` → no author pages: the list of all books instead
+     *
+     * Never `[]` for a book: with `output: 'export'` Next would then drop
+     * this page for every book and fail the build.
      */
     generateStaticParams({ params }: { params?: { bookId?: string } } = {}): Array<TParams> {
-      const bookIds = params?.bookId ? [params.bookId] : getBookIdList();
+      // Called without a book (tests, a page file above `[bookId]`).
+      if (!params?.bookId) return listAllPages();
 
-      return bookIds.flatMap((bookId) =>
-        serverRoute.list(bookId).map((route) => toParams(route))
-      );
+      const pagesOfBook = listBookPages(params.bookId);
+      if (pagesOfBook.length > 0) return pagesOfBook;
+
+      return listAllPages();
     },
 
     /**/

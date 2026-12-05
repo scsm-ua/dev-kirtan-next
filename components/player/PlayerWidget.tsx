@@ -5,6 +5,7 @@ import { useRef } from 'react';
 import './PlayerWidget.scss';
 import PlayToggle from '@/components/player/PlayToggle';
 import SeekBar from '@/components/player/SeekBar';
+import { translate } from '@/other/i18n';
 import { usePlayer } from '@/other/player/usePlayer';
 import type { TPlayerSource, TPlayerTrackInfo } from '@/types/player';
 
@@ -62,6 +63,7 @@ function PlayerWidget({
     // Row click is a mouse/touch shortcut; the PlayToggle button stays the keyboard target.
     <div className={cls} onClick={disabled ? undefined : controller.toggle} ref={ref}>
       <PlayToggle
+        bookId={trackInfo?.bookId}
         disabled={disabled}
         onClick={(e) => {
           e.stopPropagation();
@@ -82,7 +84,7 @@ function PlayerWidget({
       {isActive && (
         <SeekBar
           duration={duration}
-          label={title || 'Progress'}
+          label={title || translate(trackInfo?.bookId ?? '', 'PLAYER.POSITION')}
           loading={status === 'loading'}
           position={position}
           readOnly

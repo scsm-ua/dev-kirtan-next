@@ -14,13 +14,15 @@ type Props = {
   bookId: string;
   contents: Array<TContentGroup>;
   hasAudio: boolean;
+  /** The book has the all-authors page (no `no_authors_page` setting). */
+  hasAuthors: boolean;
   shortcuts: Array<TShortcut>;
 };
 
 /**
  *
  */
-function Contents({ bookId, contents, hasAudio, shortcuts }: Props) {
+function Contents({ bookId, contents, hasAudio, hasAuthors, shortcuts }: Props) {
   const hasExtraLinks = hasAudio || shortcuts.length > 0;
 
   return (
@@ -46,11 +48,13 @@ function Contents({ bookId, contents, hasAudio, shortcuts }: Props) {
           />
         ))}
 
-        <IndexLink
-          href={getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)}
-          title={translate(bookId, 'AUTHORS_PAGE.LINK_FULL_TITLE')}
-          withSeparator
-        />
+        {hasAuthors && (
+          <IndexLink
+            href={getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)}
+            title={translate(bookId, 'AUTHORS_PAGE.LINK_FULL_TITLE')}
+            withSeparator
+          />
+        )}
       </ul>
     </>
   );

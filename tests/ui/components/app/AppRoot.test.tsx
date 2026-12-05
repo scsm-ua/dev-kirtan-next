@@ -111,18 +111,18 @@ describe('AppRoot', () => {
       );
     });
 
-    it('authors: a badge and a section per author, without the songs of unknown authors', async () => {
+    it('authors: a row per author page, and no songs', async () => {
       const page = await loadPage({ kind: 'authors', bookId }, 'authors');
       renderApp(page);
-      const names = page.data.groups.map((group) => group.name);
+      const authorIds = [...new Set(page.data.groups.flatMap((group) => (group.authorId ? [group.authorId] : [])))];
 
-      expect([...main().querySelectorAll('.AuthorBadges__button')].map((badge) => badge.textContent)).toEqual(
-        page.data.groups.map((group) => `${group.name} (${group.items.length})`)
+      expect(document.querySelector('h1').textContent).toBe(translate(bookId, 'AUTHORS_PAGE.LINK_FULL_TITLE'));
+      expect([...main().querySelectorAll('.AuthorList a')].map((link) => link.getAttribute('href'))).toEqual(
+        authorIds.map((authorId) => `/${bookId}/authors/${authorId}/`)
       );
-      expect([...main().querySelectorAll('.ContentGroup')].map((group) => group.id)).toEqual(
-        names.map((name) => `section-${name}`)
-      );
-      expect(names.length).toBeGreaterThan(0);
+      // No songs: those of an author are on the page of the author, those without an author are hidden.
+      expect(main().querySelectorAll('.ContentGroup, .AuthorBadges')).toHaveLength(0);
+      expect(main().querySelectorAll('h2, h3, h4, h5, h6')).toHaveLength(0);
     });
 
     it('search: the input and a button per page of the paper songbook', async () => {
@@ -141,6 +141,10 @@ describe('AppRoot', () => {
       const shown = Object.values(page.data.booksMap).filter((book) => !book.hidden && (!book.is_legacy || book.slug === bookId));
       const titles = [...main().querySelectorAll('.BookCard:not(.BookCard--other) .BookCard__title')].map((title) => title.textContent);
 
+      // One h1, not shown on the screen; the tiles are not headings.
+      expect([...main().querySelectorAll('h1, h2, h3, h4, h5, h6')].map((heading) => [heading.tagName, heading.className, heading.textContent])).toEqual([
+        ['H1', 'visually-hidden', translate(bookId, 'BOOK_LIST_PAGE.SCHEMA.NAME')]
+      ]);
       expect(titles).toHaveLength(shown.length);
       expect(titles[0]).toBe(page.data.booksMap[bookId].title);
       expect([...titles].sort()).toEqual(shown.map((book) => book.title).sort());
@@ -182,6 +186,10 @@ describe('AppRoot', () => {
 
       expect(main().classList.contains('ContentPage')).toBe(true);
       expect(main().querySelector('.ContentPage__book').textContent).toBe(book.title);
+      // The book line is the visible breadcrumb: a link to the contents of the book.
+      expect(main().querySelector('.ContentPage__book a').getAttribute('href')).toBe(
+        getSongbookPagePath(page.route.bookId, SONGBOOK_PAGE.CONTENTS)
+      );
       expect(song.title.filter((line) => line.trim()).every((line) => heading.includes(line))).toBe(true);
       expect(main().querySelectorAll('.Verse')).toHaveLength(song.verses.length);
       expect(

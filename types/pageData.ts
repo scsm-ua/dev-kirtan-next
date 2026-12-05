@@ -1,6 +1,6 @@
 import type { TBookDescription, TBooksMap } from '@/types/book';
 import type { TAudioTrack, TSinger } from '@/types/audio';
-import type { TContentGroup } from '@/types/common';
+import type { TAuthor, TContentGroup } from '@/types/common';
 import type { TRoute } from '@/other/router/routes';
 import type { TPage as TPageContent } from '@/types/page';
 import type { TPage as TSearchPage } from '@/types/search';
@@ -35,11 +35,20 @@ export type TIndexData = {
   hasAudio: boolean;
 };
 
-/** Groups are already shown by first line; `unknown` holds songs without an author. */
+/**
+ * Groups are already shown by first line; a group with an `authorId` links to
+ * the page of its author. `unknown` holds songs without an author.
+ */
 export type TAuthorsData = {
   book: TBookDescription;
   groups: Array<TContentGroup>;
   unknown?: TContentGroup;
+};
+
+/** One author with the songs the book has; see `lib/authors.ts`. */
+export type TAuthorData = {
+  author: TAuthor;
+  book: TBookDescription;
 };
 
 /**/
@@ -62,6 +71,7 @@ export type TAudioSingerData = TAudioData & {
 
 /**/
 export type TSongData = {
+  authorId?: string;  // The author of the song has a page in this book: `/<bookId>/authors/<authorId>/`.
   book: TBookDescription;
   descriptions: Array<TBookDescription>;  // Books that contain this song (includes the current one).
   nav: TNavItemsMap;
@@ -95,6 +105,7 @@ export type TPageData =
   | TEnvelope<'contents', TIndexData>
   | TEnvelope<'a-z', TIndexData>
   | TEnvelope<'authors', TAuthorsData>
+  | TEnvelope<'author', TAuthorData>
   | TEnvelope<'search', TSearchData>
   | TEnvelope<'audio', TAudioData>
   | TEnvelope<'audio-singer', TAudioSingerData>

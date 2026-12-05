@@ -341,7 +341,7 @@ describe('SoundCloud plugin', () => {
     expect((await loadPlugin()).getAction(URL_A)).toEqual({
       kind: 'link',
       href: URL_A,
-      label: 'Open on SoundCloud'
+      labelKey: 'PLAYER.OPEN_ON_SOUNDCLOUD'
     });
   });
 });

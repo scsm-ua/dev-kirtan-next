@@ -10,8 +10,14 @@
     width: calc(100% - 72px);
   }
 
+  // A paragraph above the h1 of the page (was an h3; keeps its look).
   &__title {
-    margin-bottom: 4px ;
+    margin-bottom: 4px;
+    // The size a browser gives an h3; the global h3 rule sets none (see `styles/common.scss`).
+    font-size: 1.17em;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--title-color);
   }
 
   &__subtitle {

@@ -35,6 +35,16 @@
     color: var(--dark-gray);
   }
 
+  // Keeps the look of the book line; the underline shows on hover and keyboard focus.
+  &__bookLink {
+    color: inherit;
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
+
   &__controls {
     display: flex;
     align-items: center;

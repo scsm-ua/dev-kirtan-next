@@ -1,7 +1,12 @@
+import { JSDOM } from 'jsdom';
 import { describe, expect, it } from 'vitest';
 
+import { SITE } from '@/other/constants';
+import { getBookLocale } from '@/other/helpers';
+import { DEFAULT_LANGUAGE, translate } from '@/other/i18n';
+import { getSongbookPagePath, SONGBOOK_PAGE } from '@/other/paths';
 import { getRoutePath } from '@/other/router/routes';
-import { getBookIds } from '@/tests/helpers/books';
+import { getBookIds, getBooksMap } from '@/tests/helpers/books';
 import {
   getHtmlFile,
   listSiteFiles,
@@ -61,6 +66,19 @@ describe('files of the build', () => {
 
   it('has a 404 page that is not indexed', () => {
     expect(readRobots('404.html')).toContain('noindex');
+  });
+
+  it('has a 404 page that is a whole document in the default language: title, <h1> and the songbooks', () => {
+    const { document } = new JSDOM(readSiteFile('404.html')).window;
+    const message = translate(DEFAULT_LANGUAGE, 'NOT_FOUND_PAGE.TITLE');
+    const visibleBookIds = getBookIds().filter((bookId) => !getBooksMap()[bookId].hidden);
+
+    expect(document.documentElement.getAttribute('lang')).toBe(getBookLocale(DEFAULT_LANGUAGE));
+    expect(document.title).toBe(`${message} | ${SITE.NAME}`);
+    expect([...document.querySelectorAll('h1')].map((h1) => h1.textContent.trim())).toEqual([message]);
+    expect(
+      [...document.querySelectorAll('.NotFoundPage__list a')].map((link) => link.getAttribute('href')).sort()
+    ).toEqual(visibleBookIds.map((bookId) => getSongbookPagePath(bookId, SONGBOOK_PAGE.A_Z)).sort());
   });
 });
 

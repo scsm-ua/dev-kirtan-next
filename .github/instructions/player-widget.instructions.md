@@ -57,6 +57,15 @@ The app navigates client-side (see `app-architecture.instructions.md`), so the m
 - **`PlayerControls.tsx`** exports only `PlayerAction` (dock).
 - **`PlayerSyncToggle`**: a `PlayToggle` bound to the manager's active controller **only while the shown page has it** (`getActiveOnPage`: own widget or mirror); otherwise it shows "play" and calls `playerManager.playFirst()`.
 
+## Labels
+
+- Every name of a control (`aria-label`, tooltip) is a string of the `PLAYER` group of `source/translations.json`, never a literal. Use the words that players in that language usually have.
+- The language is the one of a book: `PlayToggle` and `PlayerSyncToggle` take `bookId`; `PlayerWidget` uses `trackInfo.bookId`; the dock uses `controller.trackInfo.bookId`, so its labels follow **the book of the track**, not of the page shown. Without a book (the playground, a dock that has never played) the labels are English.
+- A plugin does not know the book: `getAction` returns `labelKey` (for example `PLAYER.DOWNLOAD`), and `PlayerAction` translates it.
+- `SeekBar` needs a `label`: the title of the track, else `PLAYER.POSITION`.
+- `{seconds}` in `PLAYER.BACK_SECONDS` / `FORWARD_SECONDS` is `SKIP_STEP` of the dock (5). The word form of the strings fits 5; look at them again when the step changes.
+- Tests and e2e find the controls by class, not by label.
+
 ## Dock layout contract
 
 - `--player-dock-height`: `<576px` = 124px (title row 16 + controls 44 + seek 24 + 2x8 gaps + 2x12 padding), `>=$bp576` = 100px (title merges into the controls grid row: title | action | transport | close), plus safe-area inset; 12px bottom padding + inset.

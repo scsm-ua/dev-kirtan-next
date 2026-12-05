@@ -16,10 +16,15 @@
   }
 }
 
-/**/
+// The closed height is written as "open height × 0" on purpose. Radix sets
+// `--radix-collapsible-content-height` only after the app has started. In the
+// static HTML the variable is missing, so both ends of an animation are invalid
+// and the block keeps its natural height. With a plain `height: 0` the open
+// blocks of a prerendered page (the verses of a song) would start at zero
+// height and jump to full height half-way through the animation.
 @keyframes slideDown {
   from {
-    height: 0;
+    height: calc(var(--radix-collapsible-content-height) * 0);
   }
   to {
     height: var(--radix-collapsible-content-height);
@@ -31,6 +36,6 @@
     height: var(--radix-collapsible-content-height);
   }
   to {
-    height: 0;
+    height: calc(var(--radix-collapsible-content-height) * 0);
   }
 }

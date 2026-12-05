@@ -7,7 +7,7 @@ import { definePage } from '@/lib/pageData/page';
 import { getAudioSingerPageMeta } from '@/other/metadata/getAudioPageMeta';
 import { getContentsPageMeta } from '@/other/metadata/getContentsPageMeta';
 import LdJson from '@/other/metadata/LdJson';
-import { getBookIds, getItems } from '@/tests/helpers/books';
+import { getAuthorIds, getBookIds, getItems } from '@/tests/helpers/books';
 
 import type { ReactElement } from 'react';
 import type { TPageData } from '@/types/pageData';
@@ -35,6 +35,19 @@ describe('definePage', () => {
     expect(definePage('audio-singer').generateStaticParams({ params: { bookId: AUDIO_BOOK } })).toEqual(
       getSingers(AUDIO_BOOK).map((singer) => ({ bookId: AUDIO_BOOK, singerId: singer.id }))
     );
+  });
+
+  it('lists the pages of every book for a book that has none: Next must not get an empty list', () => {
+    const ofBook = (bookId: string) => definePage('author').generateStaticParams({ params: { bookId } });
+    const all = definePage('author').generateStaticParams();
+    const withPages = getBookIds().filter((bookId) => getAuthorIds(bookId).length > 0);
+    const without = getBookIds().filter((bookId) => !withPages.includes(bookId));
+
+    expect(all.length).toBeGreaterThan(0);
+    expect(all).toEqual(withPages.flatMap(ofBook));
+    expect(without.length).toBeGreaterThan(0);
+
+    for (const bookId of without) expect(ofBook(bookId), bookId).toEqual(all);
   });
 
   it('takes the metadata from the route object', async () => {
