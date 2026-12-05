@@ -30,6 +30,7 @@ function OtherBooksCard({ bookId, bookIds, count }: Props) {
                       alt=""
                       className="BookCard__otherCover"
                       key={id}
+                      loading="lazy"
                       src={`${PATH.IMG.COVER}banner-${id}.jpg`}
                     />
                   ))}

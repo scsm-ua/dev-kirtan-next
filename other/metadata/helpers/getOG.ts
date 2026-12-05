@@ -1,4 +1,5 @@
-import { getBannerUrlBase, getBookLocale } from '@/other/helpers';
+import { getBannerUrlBase } from '@/other/helpers';
+import { getBookOgLocale } from '@/lib/books';
 import { getAbsoluteUrl, getSongbookPath } from '@/other/paths';
 import { SITE } from '@/other/constants';
 
@@ -38,7 +39,7 @@ export function getOG(bookId, description, title, path?, type: TOGType = 'websit
     description: description,
     url: url,
     siteName: SITE.NAME,
-    locale: getBookLocale(bookId),
+    locale: getBookOgLocale(bookId),
     type: type,
     images: images
   } as TOpenGraph;

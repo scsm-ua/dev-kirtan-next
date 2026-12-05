@@ -42,6 +42,8 @@
 
   &__logo {
     max-width: 100%;
+    // The img has width / height attributes; keep its ratio when it shrinks.
+    height: auto;
   }
 
   &__actions {

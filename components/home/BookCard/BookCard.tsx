@@ -19,8 +19,15 @@ import type { TBookDescription } from '@/types/book';
 /**/
 type Props = {
   bookDescription: TBookDescription;
+  // 'high': the first card of the list, its banner is the LCP element of the page.
+  // 'lazy': a card below the first screen. Nothing: the browser default.
+  imageLoading?: 'high' | 'lazy';
   showHidden?: boolean;
 };
+
+// The size of a banner file at 1x (`public/images/cover/banner-<slug>.jpg`).
+const BANNER_WIDTH = 320;
+const BANNER_HEIGHT = 190;
 
 /**/
 displayVersionInfo();
@@ -28,7 +35,11 @@ displayVersionInfo();
 /**
  *
  */
-function BookCard({ bookDescription, showHidden = false }: Props) {
+function BookCard({
+  bookDescription,
+  imageLoading,
+  showHidden = false
+}: Props) {
   const { hidden, slug, songsCount, subtitle, title } = bookDescription;
   const isCached = useBookCacheState(slug) === 'cached';
   // Offline and not cached: greyed out, not a link.
@@ -54,7 +65,16 @@ function BookCard({ bookDescription, showHidden = false }: Props) {
   const content = (
     <>
       <div className="BookCard__box">
-        <img alt="" className="BookCard__image" srcSet={srcSet} src={src} />
+        <img
+          alt=""
+          className="BookCard__image"
+          fetchPriority={imageLoading === 'high' ? 'high' : undefined}
+          height={BANNER_HEIGHT}
+          loading={imageLoading === 'lazy' ? 'lazy' : undefined}
+          src={src}
+          srcSet={srcSet}
+          width={BANNER_WIDTH}
+        />
         <span className="BookCard__lang">{getBookLangLabel(slug)}</span>
       </div>
 

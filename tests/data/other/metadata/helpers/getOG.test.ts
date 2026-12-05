@@ -9,7 +9,7 @@ describe('getOG', () => {
   it('describes the book root as a website by default', () => {
     expect(getOG('ua', 'Description', 'Title')).toMatchObject({
       description: 'Description',
-      locale: 'uk',
+      locale: 'uk_UA',
       siteName: SITE.NAME,
       title: 'Title',
       type: 'website',

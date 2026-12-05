@@ -9,7 +9,13 @@ function Loader() {
   return (
     <div className="Loader">
       <div className="Loader__container">
-        <img className="Loader__image" src={PATH.IMG.LOGO} alt="" />
+        <img
+          alt=""
+          className="Loader__image"
+          height={27}
+          src={PATH.IMG.LOGO}
+          width={99}
+        />
       </div>
     </div>
   );

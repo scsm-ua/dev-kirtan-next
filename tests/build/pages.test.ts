@@ -2,6 +2,7 @@ import { JSDOM } from 'jsdom';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { getBookLocale } from '@/other/helpers';
+import { getBookOgLocale } from '@/lib/books';
 import { getBookBundleUrl, getRoutePath } from '@/other/router/routes';
 import {
   getBookIds,
@@ -144,8 +145,9 @@ describe.each(getBookIds())('HTML pages of %s', (bookId) => {
 
   it('are in the language of the book', () => {
     const locale = getBookLocale(bookId);
+    const expectedOgLocale = getBookOgLocale(bookId);
 
-    checkPages(({ lang, ogLocale }) => (lang !== locale || ogLocale !== locale) && `lang "${lang}", og:locale "${ogLocale}"`);
+    checkPages(({ lang, ogLocale }) => (lang !== locale || ogLocale !== expectedOgLocale) && `lang "${lang}", og:locale "${ogLocale}"`);
   });
 
   it('have the title and the description of their page data', () => {

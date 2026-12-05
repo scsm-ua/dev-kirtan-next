@@ -724,6 +724,7 @@ const SONGBOOKS_VALIDATION_SCHEMA = {
       ]
     },
 		no_authors_page: { type: 'boolean' },
+		locale: { type: 'string', pattern: '^[a-z]{2,3}-[A-Z]{2}$' },
 		shortcuts: {
 			type: 'array',
 			items: {

@@ -72,7 +72,8 @@
 
   &__count {
     font-weight: 400;
-    color: var(--gray);
+    // Readable secondary text: about 5:1 on the page background (--gray gave 1.7:1).
+    color: var(--dark-gray);
   }
 
   &__item--extra {
@@ -118,7 +119,8 @@
     border: 0;
     border-radius: 999px;
     background: var(--btn-bg);
-    color: var(--text-color);
+    // Darker than --text-color: that one has 4.4:1 on the grey of the pill, 4.5:1 is needed.
+    color: var(--page-text-color);
     font: inherit;
     font-size: 14px;
     line-height: 20px;

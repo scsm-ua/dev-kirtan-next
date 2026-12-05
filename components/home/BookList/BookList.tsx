@@ -7,7 +7,6 @@ import { getSongbookPath } from '@/other/paths';
 import { translate } from '@/other/i18n';
 import { compareBooks } from '@/scripts/compareHelpers';
 
-import type { TBookDescription } from '@/types/book';
 import type { TBooksMap } from '@/types/book';
 
 /**/
@@ -16,6 +15,18 @@ type Props = {
   booksMap: TBooksMap;
   other?: boolean;
 };
+
+// Cards before this index can be on the first screen (one column on a phone, two on a desktop).
+const FIRST_LAZY_CARD = 2;
+
+/**
+ * The banner of the first card is the LCP element of the page: it loads first.
+ * Banners below the first screen wait until the reader scrolls near them.
+ */
+function getImageLoading(index: number): 'high' | 'lazy' | undefined {
+  if (index === 0) return 'high';
+  return index >= FIRST_LAZY_CARD ? 'lazy' : undefined;
+}
 
 /**
  *
@@ -26,6 +37,18 @@ function BookList({ bookId, booksMap, other = false }: Props) {
     .sort(compareBooks);
   const otherBookThumbnails = otherBooks
     .filter(({ is_legacy }) => typeof is_legacy === 'object' && is_legacy.show_micro_thumbnail_on_main);
+
+  // The cards in their order on screen. The current book is first, even a hidden one.
+  const cards = [
+    ...(other ? [] : [booksMap[bookId]]),
+    ...Object.values(booksMap)
+      .filter((book) =>
+        other
+          ? !!book.is_legacy && !book.hidden
+          : book.slug !== bookId && !book.is_legacy && !book.hidden
+      )
+      .sort(compareBooks)
+  ];
 
   return (
     <div className="BookList">
@@ -43,16 +66,14 @@ function BookList({ bookId, booksMap, other = false }: Props) {
           </div>
         )}
         <ul className="BookList__list">
-          {!other && <BookCard bookDescription={booksMap[bookId]} key={bookId} showHidden />}
-
-          {Object.entries(booksMap)
-            .filter(([bid, book]: [string, TBookDescription]) =>
-              other ? !!book.is_legacy : bid !== bookId && !book.is_legacy
-            )
-            .sort((a, b) => compareBooks(a[1], b[1]))
-            .map(([, book]: [string, TBookDescription]) => (
-              <BookCard bookDescription={book} key={book.slug} />
-            ))}
+          {cards.map((book, index) => (
+            <BookCard
+              bookDescription={book}
+              imageLoading={getImageLoading(index)}
+              key={book.slug}
+              showHidden={!other && index === 0}
+            />
+          ))}
           {!other && otherBooks.length > 0 && (
             <OtherBooksCard
               bookId={bookId}

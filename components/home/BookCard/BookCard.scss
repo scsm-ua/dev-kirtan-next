@@ -133,6 +133,8 @@
   &__image {
     width: 100%;
     max-width: 100%;
+    // The img has width / height attributes; keep its ratio at any card width.
+    height: auto;
   }
 
   &__info {
@@ -150,6 +152,7 @@
     font-size: 12px;
     font-weight: 300;
     margin-top: 4px;
-    color: var(--gray);
+    // Readable secondary text: 5.3:1 on white (--gray gave 1.8:1).
+    color: var(--dark-gray);
   }
 }

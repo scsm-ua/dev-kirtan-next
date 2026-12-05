@@ -15,5 +15,7 @@
   &__image {
     min-width: 100%;
     width: 100%;
+    // The img has width / height attributes; keep its ratio at the width of the box.
+    height: auto;
   }
 }

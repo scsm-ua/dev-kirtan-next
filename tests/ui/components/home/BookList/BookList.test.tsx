@@ -107,6 +107,19 @@ describe('BookList', () => {
     );
   });
 
+  it('loads the first banner with high priority and the banners below the first screen lazily', () => {
+    const { container } = render(<BookList bookId={current} booksMap={booksMap} />);
+    const images = [...container.querySelectorAll('.BookCard__image')];
+    const loading = images.map((image) => [image.getAttribute('fetchpriority'), image.getAttribute('loading')]);
+
+    expect(images.length).toBeGreaterThan(2);
+    expect(loading[0]).toEqual(['high', null]);
+    expect(loading[1]).toEqual([null, null]);
+    expect(loading.slice(2).every(([priority, lazy]) => priority === null && lazy === 'lazy')).toBe(true);
+    // The size of the file, so the browser knows the ratio before the image arrives.
+    expect(images.every((image) => image.getAttribute('width') === '320' && image.getAttribute('height') === '190')).toBe(true);
+  });
+
   it('remembers the chosen book on click', async () => {
     const { getAllByRole } = render(<BookList bookId={current} booksMap={booksMap} />);
     const link = getAllByRole('link')[1];

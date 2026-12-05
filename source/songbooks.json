@@ -1,6 +1,7 @@
 {
   "en": {
     "repository": "git+https://github.com/scsm-ua/kirtan-guide-en-london.git",
+    "locale": "en-GB",
     "shortcuts": [{
       "icon": "clock",
       "title": "The Daily Programme",
@@ -18,13 +19,29 @@
       }
     }
   },
-  "ru": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ru.git",
-  "es": "git+https://github.com/scsm-ua/kirtan-guide-es.git",
-  "pt": "git+https://github.com/scsm-ua/kirtan-guide-pt.git",
-  "lv": "git+https://github.com/scsm-ua/gaudiya-gitanjali-lv.git",
-  "ua": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ua.git",
+  "ru": {
+    "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ru.git",
+    "locale": "ru-RU"
+  },
+  "es": {
+    "repository": "git+https://github.com/scsm-ua/kirtan-guide-es.git",
+    "locale": "es-ES"
+  },
+  "pt": {
+    "repository": "git+https://github.com/scsm-ua/kirtan-guide-pt.git",
+    "locale": "pt-BR"
+  },
+  "lv": {
+    "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-lv.git",
+    "locale": "lv-LV"
+  },
+  "ua": {
+    "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ua.git",
+    "locale": "uk-UA"
+  },
   "en-2022": {
     "repository": "git+https://github.com/scsm-ua/kirtan-guide-en.git",
+    "locale": "en-US",
     "is_legacy": {
       "show_micro_thumbnail_on_main": true
     },
@@ -33,12 +50,14 @@
   },
   "en-pe": {
     "repository": "git+https://github.com/scsm-ua/kirtan-guide-pocket-edition.git",
+    "locale": "en-US",
     "is_legacy": {
       "show_micro_thumbnail_on_main": true
     }
   },
   "ru-kdm": {
     "repository": "git+https://github.com/scsm-ua/gaudiya-gitanjali-ru-kd-morning.git#morning-short",
+    "locale": "ru-RU",
     "hidden": true,
     "no_authors_page": true
   }

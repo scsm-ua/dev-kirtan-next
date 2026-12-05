@@ -65,6 +65,16 @@ export function hasAuthorPages(bookId: string): boolean {
 }
 
 /**
+ * `og:locale` of a book: its `locale` setting (`en-GB`, `uk-UA`) in the
+ * Open Graph spelling (`en_GB`, `uk_UA`). A book without the setting gets
+ * its short language (`getBookLocale`).
+ */
+export function getBookOgLocale(bookId: string): string {
+  const locale = getBooksMap()[bookId]?.locale;
+  return locale ? locale.replace('-', '_') : getBookLocale(bookId);
+}
+
+/**
  * The primary book of a locale (`en`, `uk`, …): its first book in site order
  * that is neither legacy nor hidden. `undefined` when the locale has none.
  */

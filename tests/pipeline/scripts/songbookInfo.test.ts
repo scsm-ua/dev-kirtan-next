@@ -27,6 +27,7 @@ describe('createSongbookInfo', () => {
     expect(createSongbookInfo('en-2022')).toMatchObject({ hidden: false });
     expect(createSongbookInfo('en-pe')).toMatchObject({ is_legacy: { show_micro_thumbnail_on_main: true } });
     expect(createSongbookInfo('ru-kdm')).toMatchObject({ hidden: true, no_authors_page: true });
+    expect(createSongbookInfo('ua')).toMatchObject({ locale: 'uk-UA' });
   });
 
   it('has an entry in source/books/songbooks.json for every book, in order', () => {

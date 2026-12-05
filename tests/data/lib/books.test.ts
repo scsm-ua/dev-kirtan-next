@@ -5,6 +5,7 @@ import {
   getBookIdList,
   getFirstBookId,
   getBookIdParamList,
+  getBookOgLocale,
   getBooksMap,
   getCanonicalBookId,
   getPrimaryBookId,
@@ -40,6 +41,21 @@ describe('lib/books', () => {
 
     expect(getBookDescriptionById(bookId)).toEqual(disk.getBooksMap()[bookId]);
     expect(getBookDescriptionById('no-such-book')).toBeUndefined();
+  });
+});
+
+describe('og:locale of a book', () => {
+  it('is the `locale` setting with an underscore: the language of the book and a territory', () => {
+    for (const bookId of disk.getBookIds()) {
+      const { locale } = disk.getBooksMap()[bookId];
+
+      expect(locale, bookId).toMatch(new RegExp(`^${getBookLocale(bookId)}-[A-Z]{2}$`));
+      expect(getBookOgLocale(bookId), bookId).toBe(locale.replace('-', '_'));
+    }
+  });
+
+  it('is the short language for a book without the setting or an unknown book', () => {
+    expect(getBookOgLocale('ua-unknown')).toBe('uk');
   });
 });
 

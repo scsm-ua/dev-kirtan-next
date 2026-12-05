@@ -15,6 +15,9 @@ const songbooks = require('../source/songbooks.json');
  * @property {boolean|{show_micro_thumbnail_on_main?: boolean}} [is_legacy]
  * @property {boolean} [no_authors_page] - the book has no author pages and is
  *   left out of source/authors.json.
+ * @property {string} [locale] - language and territory of the book, e.g.
+ *   `en-GB`. Gives `og:locale` (`en_GB`); without it the short language of
+ *   the book is used.
  * @property {Object} [audio]
  * @property {Object} [audio.filter]
  * @property {Array<string>} [audio.filter.by_title] - person ids; only audio

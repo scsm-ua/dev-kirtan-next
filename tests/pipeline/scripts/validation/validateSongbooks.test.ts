@@ -40,6 +40,7 @@ describe('validateSongbooks', () => {
         hidden: true,
         is_legacy: { show_micro_thumbnail_on_main: true },
         no_authors_page: true,
+        locale: 'ru-RU',
         shortcuts
       }
     });
@@ -64,6 +65,10 @@ describe('validateSongbooks', () => {
 
   it('rejects a value of the wrong type', () => {
     expectFailure(['en'], { en: { ...BOOK, songsCount: '5' } });
+  });
+
+  it.each(['ru', 'ru_RU', 'RU-ru', 5])('rejects the locale %s', (locale) => {
+    expectFailure(['en'], { en: { ...BOOK, locale } });
   });
 
   it('rejects an invalid no_authors_page value', () => {

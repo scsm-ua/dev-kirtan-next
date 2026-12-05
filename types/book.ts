@@ -6,6 +6,8 @@ export type TBookDescription = {
   hidden?: boolean;
   is_legacy?: boolean | { show_micro_thumbnail_on_main?: boolean };
   language?: string;
+  /** Language and territory of the book: `en-GB`. A setting of `source/songbooks.json`; gives `og:locale`. */
+  locale?: string;
   /** The book has no author pages and is left out of `source/authors.json`. */
   no_authors_page?: boolean;
   render?: Record<string, boolean | number>;

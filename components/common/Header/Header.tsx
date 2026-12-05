@@ -51,7 +51,9 @@ function Header({ about, bookId, hideCacheStatus }: Props) {
             <img
               alt="Home"
               className="Header__logo"
+              height={27}
               src={PATH.IMG.LOGO}
+              width={99}
             />
           </a>
 
