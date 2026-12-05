@@ -1,5 +1,11 @@
 # inbox
 
+- use GITHUB_TOKEN without expire date
+
+- move songbook locale to songbook repository
+
+- https://kirtan.site/es/chaudda-shiata-sata-shiake-masa-je-phalgun/
+  - do not make translation dark grey, when word by word is hidden
 
 - contents - note icon -> play button
 
