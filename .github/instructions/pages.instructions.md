@@ -189,7 +189,8 @@ entry like any other page.
 - Prev/next (`getNavItems` / `PrevNextNav`) is id/contents-order based — pages
   participate automatically.
 - Page-number search (`lib/search.ts` `getPagesList`) already iterates every
-  item's `pages`, so pages appear there.
+  item's pages (`getItemPages` in `lib/contents.ts`: the `pages` list, written only for an item on
+  several pages, else `page` alone), so pages appear there.
 - `app/sitemap.ts` lists every content item through the `sitemap` rule of the `item` route object, so pages are included (a markdown page is always its own canonical; a `(hidden)` item is left out).
 
 ## Export (`withPages`)

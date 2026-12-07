@@ -1,7 +1,9 @@
+import { pickBook } from '@/lib/books';
 import { getSingers, getSingerTracks } from '@/lib/audio';
 import { getAudioSingerPageMeta } from '@/other/metadata/getAudioPageMeta';
 import LdJsonAudio from '@/other/metadata/LdJsonAudio';
 import { ROUTE_KIND } from '@/other/router/routes';
+import { BOOK_KEYS } from '@/types/book';
 
 import type { TServerRoute } from '@/lib/pageData/routes/types';
 
@@ -26,7 +28,7 @@ export const audioSingerRoute: TServerRoute<'audio-singer'> = {
     if (!selected) return null;
 
     return {
-      data: { book, selected, singers, tracks: getSingerTracks(bookId, singerId) },
+      data: { book: pickBook(book, BOOK_KEYS.AUDIO), selected, singers, tracks: getSingerTracks(bookId, singerId) },
       kind: ROUTE_KIND.AUDIO_SINGER
     };
   },

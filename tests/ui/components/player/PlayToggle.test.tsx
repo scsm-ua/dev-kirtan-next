@@ -43,6 +43,16 @@ describe('PlayToggle', () => {
     expect(new Set(plays).size).toBe(languages.size);
   });
 
+  it('outline: one more class, with the classes of the state', () => {
+    render(<PlayToggle onClick={() => {}} status="playing" variant="outline" />);
+
+    expect([...screen.getByRole('button').classList]).toEqual([
+      'PlayToggle',
+      'PlayToggle--outline',
+      'PlayToggle--playing'
+    ]);
+  });
+
   it('calls back on a click', () => {
     const onClick = vi.fn();
     render(<PlayToggle onClick={onClick} status="idle" />);

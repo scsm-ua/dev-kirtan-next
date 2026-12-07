@@ -36,7 +36,7 @@ components/analyze/AnalyzeTable.scss layout + table chrome
     containing the song.
   - `cells[bookId]` = `{ page?: string; translated: boolean }` when present
     (page = joined `pages` array or single `page`, `undefined` for page-less
-    books; `translated` = `item.has.translation`), absent key = song not in
+    books; `translated` = `item.has?.translation !== false`), absent key = song not in
     that book.
 - Rows are **pre-sorted by first line on the server** via `compareFirstLines`
   from `scripts/compareHelpers.js` (same comparator as the A-Z and authors

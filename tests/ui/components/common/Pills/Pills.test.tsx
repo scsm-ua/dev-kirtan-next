@@ -34,7 +34,8 @@ describe.each(getBookIds())('Pills on the A–Z page of %s', (bookId) => {
         <AZ bookId={bookId} contents={groups} hasAudio={hasAudio} hasAuthors={!book.no_authors_page} shortcuts={book.shortcuts ?? []} />
       </>
     );
-    const buttons = getAllByRole('button');
+    // Without the play buttons of the rows.
+    const buttons = getAllByRole('button').filter((button) => !button.closest('.ContentItem'));
     const user = userEvent.setup();
     vi.mocked(scrollToSection).mockClear();
 

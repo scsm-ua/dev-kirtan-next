@@ -3,19 +3,22 @@ import ContentItem from '@/components/contents/ContentItem';
 import GroupTitle from '@/components/contents/GroupTitle';
 
 import type { ReactNode } from 'react';
-import { TContentItem } from '@/types/common';
+import type { TRowTrack } from '@/components/contents/getRowTracks';
+import type { TListItem } from '@/types/common';
 
 /**/
 type Props<T> = {
   bookId: string;
   group: { name?: string; items: Array<T> };
   renderItem?: (item: T, index: number) => ReactNode;
+  /** Recordings of the rows, in the order of `group.items` (`getRowTracks`). */
+  rowTracks?: Array<TRowTrack | undefined>;
 };
 
 /**
  *
  */
-function ContentGroup<T = TContentItem>({ bookId, group, renderItem }: Props<T>) {
+function ContentGroup<T = TListItem>({ bookId, group, renderItem, rowTracks }: Props<T>) {
   const id = group.name ? `section-${group.name}` : undefined;
 
   return (
@@ -37,8 +40,9 @@ function ContentGroup<T = TContentItem>({ bookId, group, renderItem }: Props<T>)
           ) : (
             <ContentItem
               bookId={bookId}
-              item={item as TContentItem}
+              item={item as TListItem}
               key={`${bookId}-${index}`}
+              track={rowTracks?.[index]}
             />
           )
         )}

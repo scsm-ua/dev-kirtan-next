@@ -3,11 +3,11 @@ import classNames from 'classnames';
 import './SongBookItem.scss';
 import BookThumbnail from '@/components/common/BookThumnail/BookThumbnail';
 import { getBookLangLabel } from '@/other/helpers';
-import { TBookDescription } from '@/types/book';
+import type { TBookOf } from '@/types/book';
 
 /**/
 type Props = {
-  description: TBookDescription;
+  description: TBookOf<'VARIANT'>;
   href: string;
   isActive?: boolean;
   /** Not reachable now (offline and not cached): greyed out, not a link. */

@@ -37,7 +37,7 @@ const SONG_CASES = {
     !song.meta.author && !!song.author?.[0] && song.meta['no-author'] !== 1,
   'no-author': ({ song }) => song.meta['no-author'] === 1,
   'listed-twice-with-several-pages': ({ item, occurrences }) =>
-    occurrences > 1 && item.pages.length > 1,
+    occurrences > 1 && item.pages?.length > 1,
   // Its listings are one block repeat: only repeated songs stand between them.
   'listed-twice-with-same-page': ({ bookId, item }) => {
     const all = getItems(bookId);
@@ -52,7 +52,7 @@ const SONG_CASES = {
     );
   },
   'alt-first-lines': ({ item }) => !!item.altAliasNames?.length,
-  'no-translation': ({ item }) => !item.has.translation,
+  'no-translation': ({ item }) => item.has?.translation === false,
   'no-audio': ({ song }) => !song.resources?.audio?.length,
   'several-singers': ({ song }) => song.resources?.audio?.length > 1,
   image: ({ song }) => !!song.resources?.image,

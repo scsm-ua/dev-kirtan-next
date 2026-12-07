@@ -44,10 +44,12 @@ describe.each(getBookIds())('page data of %s', (bookId) => {
     expect(routes.filter((route) => route.kind === 'item')).toHaveLength(itemTypes.size);
   });
 
-  it('has a page for every author that source/authors.json names for the book, and no other author page', () => {
+  it('has a page for every author that source/authors.json names for the book, one for the songs without an author, and no other author page', () => {
     const authorIds = routes.flatMap((route) => (route.kind === 'author' ? [route.authorId] : []));
+    // The id `unknown`: the songs without an author, only in a book with author pages.
+    const expected = getBooksMap()[bookId].no_authors_page ? [] : [...getAuthorIds(bookId), 'unknown'];
 
-    expect(authorIds.sort()).toEqual(getAuthorIds(bookId).sort());
+    expect(authorIds.sort()).toEqual(expected.sort());
   });
 
   it('gives an author page the author with at least one song, each song a page of the book', async () => {

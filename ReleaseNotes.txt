@@ -1,3 +1,14 @@
+v3.3.0
+6 December 2026
+  - Play buttons in song lists: on the contents, A–Z and author pages a song with audio has a small play button that starts its first recording; the page becomes the playlist.
+  - Songs without an author moved from the authors page to a page of their own (Shift+A).
+  - Contents and A–Z pages load faster: their data is about half the size; song pages and offline songbooks are smaller too.
+  - Page numbers in song lists are aligned in one column.
+  - Song rows no longer show a tooltip with the other name of the song.
+  - The last subtitle is hidden in verse-only mode.
+  - Internal: the first recording of a song is written to the songbook data; page data carries only what a page reads.
+_________________________________________________________
+
 v3.2.0
 5 December 2026
   - Author pages: each author has a page with their songs, sorted by first line or by title; the author line on a song page links to it.

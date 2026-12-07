@@ -1,0 +1,31 @@
+.PlayerButton {
+  display: inline-flex;
+  // Above the link that covers the row (`ContentItem__link::after`).
+  position: relative;
+  z-index: 1;
+
+  .PlayToggle {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+
+    // Tap area of 40px around the 24px button.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+    }
+
+    &--loading::after {
+      inset: -2px;
+      border-width: 1px;
+    }
+  }
+
+  // Loading and paused too: the row of the track of the dock is easy to find.
+  &--active .PlayToggle--outline:not(.PlayToggle--error) {
+    border-color: var(--accent-color);
+    color: var(--brown);
+    background: var(--accent-color);
+  }
+}

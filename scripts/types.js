@@ -55,11 +55,11 @@
  * @property {string} [author]
  * @property {string} id - slug of the song.
  * @property {number | string} page
- * @property {Array<number | string>} pages
+ * @property {Array<number | string>} [pages] - only for an item on several pages; else `page` is the only one.
  * @property {string} title
  * @property {'song' | 'page'} type - item kind, derived from its source folder.
- * @property {Object} has
- * @property {boolean} has.audio
+ * @property {{ singer: string, url: string }} [audio] - the first recording; no key for an item without audio.
+ * @property {{ translation: false }} [has] - only on an item without a translation.
  */
 
 /**

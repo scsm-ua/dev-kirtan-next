@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import Verse from '@/components/song/Verse/Verse';
+import Verse, { getSubtitlesWithVerses } from '@/components/song/Verse/Verse';
 import { isImageOnlyLine } from '@/components/song/Verse/VerseTranslation';
 import { processTranslationLines } from '@/other/utils';
 import { findSongPage } from '@/tests/helpers/pageData';
@@ -22,6 +22,7 @@ async function findVerse(description: string, matches: (verse: TVerse, song: TSo
 function renderVerse({ song, verse }: TFound, mode: TViewMode, length = song.verses.length) {
   return render(
     <Verse
+      subtitleHasVerses={getSubtitlesWithVerses(song.verses, song.meta)[song.verses.indexOf(verse)]}
       fullInlineWbw={song.fullInlineWbw}
       hasWbw={song.hasWbw}
       length={length}
@@ -37,6 +38,8 @@ const hasTranslation = (v: TVerse) => v.translation?.length > 0;
 const hasImageLine = (v: TVerse) =>
   processTranslationLines(v.translation, 'VerseTranslation').some(isImageOnlyLine);
 
+const isSubtitleOnly = (v: TVerse) => v.subtitle?.length > 0 && !hasOriginal(v) && !hasTranslation(v);
+
 const shown = (container: HTMLElement, selector: string) =>
   !!container.querySelector(`.Collapse[data-state="open"] ${selector}`);
 
@@ -44,6 +47,8 @@ let plain: TFound;
 let originalOnly: TFound;
 let translationOnly: TFound;
 let withSubtitle: TFound;
+let sectionSubtitle: TFound;
+let commentarySubtitle: TFound;
 let withImage: TFound;
 let unnumberedLight: TFound;
 
@@ -57,7 +62,15 @@ beforeAll(async () => {
     'a verse with only a translation',
     (v) => !hasOriginal(v) && hasTranslation(v) && !v.subtitle?.length && !hasImageLine(v)
   );
-  withSubtitle = await findVerse('a verse with a subtitle', (v) => v.subtitle?.length > 0);
+  withSubtitle = await findVerse('a verse with a subtitle and a text', (v) => v.subtitle?.length > 0 && v.text?.length > 0);
+  sectionSubtitle = await findVerse(
+    'a verse with only a subtitle, before a verse with a text',
+    (v, s) => isSubtitleOnly(v) && s.verses[s.verses.indexOf(v) + 1]?.text?.length > 0
+  );
+  commentarySubtitle = await findVerse(
+    'a verse with a subtitle and no text, before no verse with a text',
+    (v, s) => v.subtitle?.length > 0 && !s.verses.slice(s.verses.indexOf(v)).some((next) => hasOriginal(next) || hasImageLine(next))
+  );
   withImage = await findVerse('a verse with an image line in its translation', (v) => hasTranslation(v) && hasImageLine(v));
   unnumberedLight = await findVerse(
     'a verse with no number in a song with light inline verses',
@@ -128,6 +141,25 @@ describe('Verse', () => {
 
       expect(subtitles.textContent.replace(/\s+/g, '')).toBe(withSubtitle.verse.subtitle.join('').replace(/\s+/g, ''));
       expect(subtitles.classList.contains('Verse__subtitles--large')).toBe(mode === VIEW_MODE.TRANSLATION);
+    });
+
+    it('over the verses that follow is shown in verse mode', () => {
+      const { container } = renderVerse(sectionSubtitle, VIEW_MODE.VERSE);
+
+      expect(container.querySelector('.Verse__subtitles')).not.toBeNull();
+    });
+
+    it.each([
+      [VIEW_MODE.ALL, true],
+      [VIEW_MODE.TRANSLATION, true],
+      [VIEW_MODE.VERSE, false]
+    ])('followed by no verse: in "%s" mode is shown: %s', (mode, isShown) => {
+      const { container } = renderVerse(commentarySubtitle, mode);
+
+      expect(!!container.querySelector('.Verse__subtitles')).toBe(isShown);
+      if (!isShown) {
+        expect(container.querySelector('.Verse')).toBeNull();
+      }
     });
   });
 

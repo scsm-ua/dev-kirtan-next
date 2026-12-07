@@ -28,7 +28,7 @@ type TIndexOpts = {
 /**
  * Unified renderer for TOC and A–Z first-lines sections.
  * Each item is a single link containing "title — page".
- * `data-translated` mirrors `item.has.translation` so the client filter
+ * `data-translated` mirrors `item.has?.translation` (set, as `false`, only on an item without a translation) so the client filter
  * can hide untranslated entries via the same query as songs.
  */
 function renderIndex(opts: TIndexOpts): string {
@@ -44,7 +44,7 @@ function renderIndex(opts: TIndexOpts): string {
       const page = item.page
         ? `<span class="page-num"> — ${esc(String(item.page))}</span>`
         : '';
-      const flag = item.has?.translation ? 1 : 0;
+      const flag = item.has?.translation === false ? 0 : 1;
       const entryCls = getContentHandler(item.type).indexEntryClass;
       const pageCls = entryCls ? ` ${entryCls}` : '';
       html += `<p class="${opts.className}${pageCls}" data-translated="${flag}"><a href="#song-${item.id}">${esc(

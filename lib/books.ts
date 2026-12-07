@@ -5,7 +5,8 @@ import { getContentItemBySlug } from '@/lib/contents';
 import { FILES, PATH } from '@/other/constants';
 import { getBookLocale } from '@/other/helpers';
 import { ITEM_TYPE } from '@/types/common';
-import type { TBookDescription, TBooksMap } from '@/types/book';
+import { BUILD_ONLY_BOOK_KEYS } from '@/types/book';
+import type { TBookDescription, TBooksMap, TPageBook, TPageBooksMap } from '@/types/book';
 
 let booksMap: TBooksMap | undefined;
 
@@ -46,6 +47,28 @@ export function getFirstBookId(): string {
  */
 export function getBookDescriptionById(id: string): TBookDescription {
   return getBooksMap()[id];
+}
+
+/** The book for page data: without the settings only the build reads (`BUILD_ONLY_BOOK_KEYS`). */
+export function getPageBook(book: TBookDescription): TPageBook {
+  const keys: ReadonlyArray<string> = BUILD_ONLY_BOOK_KEYS;
+
+  return Object.fromEntries(Object.entries(book).filter(([key]) => !keys.includes(key))) as TPageBook;
+}
+
+/** Only the given settings of a book (`BOOK_KEYS`); no key for a setting the book does not have. */
+export function pickBook<K extends keyof TBookDescription>(
+  book: Partial<TBookDescription>,
+  keys: ReadonlyArray<K>
+): Pick<TBookDescription, K> {
+  return Object.fromEntries(
+    keys.filter((key) => book[key] !== undefined).map((key) => [key, book[key]])
+  ) as Pick<TBookDescription, K>;
+}
+
+/** All books for page data, in site order. */
+export function getPageBooksMap(): TPageBooksMap {
+  return Object.fromEntries(Object.entries(getBooksMap()).map(([bookId, book]) => [bookId, getPageBook(book)]));
 }
 
 /** A hidden book is `noindex` and never a canonical or hreflang target. */

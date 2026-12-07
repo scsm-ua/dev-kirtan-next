@@ -1,6 +1,6 @@
-import type { TBookDescription, TBooksMap } from '@/types/book';
+import type { TBookOf, TPageBooksMap } from '@/types/book';
 import type { TAudioTrack, TSinger } from '@/types/audio';
-import type { TAuthor, TContentGroup } from '@/types/common';
+import type { TAuthor, TListGroup } from '@/types/common';
 import type { TRoute } from '@/other/router/routes';
 import type { TPage as TPageContent } from '@/types/page';
 import type { TPage as TSearchPage } from '@/types/search';
@@ -25,41 +25,48 @@ export type TAboutLink = {
 /** `about` is set on the songbook list only (not on `other`), when there is an About page to open. */
 export type TBookListData = {
   about?: TAboutLink;
-  booksMap: TBooksMap;
+  booksMap: TPageBooksMap;
 };
 
 /** Contents and a-z share one shape. */
 export type TIndexData = {
-  book: TBookDescription;
-  groups: Array<TContentGroup>;
+  book: TBookOf<'INDEX'>;
+  groups: Array<TListGroup>;
   hasAudio: boolean;
 };
 
-/**
- * Groups are already shown by first line; a group with an `authorId` links to
- * the page of its author. `unknown` holds songs without an author.
- */
-export type TAuthorsData = {
-  book: TBookDescription;
-  groups: Array<TContentGroup>;
-  unknown?: TContentGroup;
+/** A row of the all-authors page: an author that has a page. */
+export type TAuthorRow = {
+  count: number;  // Songs of the author in the book.
+  id: string;     // Slug of the author page.
+  name: string;
 };
 
-/** One author with the songs the book has; see `lib/authors.ts`. */
+/** Only what the rows show: the songs are in the data of the page of each author. */
+export type TAuthorsData = {
+  authors: Array<TAuthorRow>;
+  book: TBookOf<'HEAD'>;
+};
+
+/**
+ * One author with the songs the book has; see `lib/authors.ts`. The songs
+ * without an author are one more author, with the id `unknown` and the name
+ * "Unknown author".
+ */
 export type TAuthorData = {
   author: TAuthor;
-  book: TBookDescription;
+  book: TBookOf<'HEAD'>;
 };
 
 /**/
 export type TSearchData = {
-  book: TBookDescription;
+  book: TBookOf<'HEAD'>;
   pages: Array<TSearchPage>;
 };
 
 /**/
 export type TAudioData = {
-  book: TBookDescription;
+  book: TBookOf<'AUDIO'>;
   singers: Array<TSinger>;
   tracks: Array<TAudioTrack>;
 };
@@ -72,8 +79,8 @@ export type TAudioSingerData = TAudioData & {
 /**/
 export type TSongData = {
   authorId?: string;  // The author of the song has a page in this book: `/<bookId>/authors/<authorId>/`.
-  book: TBookDescription;
-  descriptions: Array<TBookDescription>;  // Books that contain this song (includes the current one).
+  book: TBookOf<'ITEM'>;
+  descriptions: Array<TBookOf<'VARIANT'>>;  // Books that contain this song (includes the current one).
   nav: TNavItemsMap;
   song: TSong;
   telegraphUrl: string | null;
@@ -81,7 +88,7 @@ export type TSongData = {
 
 /** `bodyHtml` is the rendered markdown, so the client needs no markdown parser. */
 export type TPageItemData = {
-  book: TBookDescription;
+  book: TBookOf<'ITEM'>;
   nav: TNavItemsMap;
   page: {
     bodyHtml: string;

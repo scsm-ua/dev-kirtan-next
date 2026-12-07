@@ -61,6 +61,8 @@ describe('sitemap.xml', () => {
       .filter((file) => !file.endsWith('/bundle.json'))
       .map((file) => readJsonFile<TPageData>(file))
       .filter((page) => page.kind !== 'search' && page.kind !== 'other')
+      // The songs without an author: a hidden page.
+      .filter((page) => !(page.kind === 'author' && page.route.authorId === 'unknown'))
       .filter((page) => page.head.canonical === getRoutePath(page.route))
       .map((page) => getRoutePath(page.route))
       .filter((path) => !hiddenItems.has(path))

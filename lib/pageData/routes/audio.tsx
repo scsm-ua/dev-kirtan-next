@@ -1,7 +1,9 @@
+import { pickBook } from '@/lib/books';
 import { getSingers, getSingerTracks, hasBookAudio } from '@/lib/audio';
 import { getAudioPageMeta } from '@/other/metadata/getAudioPageMeta';
 import LdJsonAudio from '@/other/metadata/LdJsonAudio';
 import { ROUTE_KIND } from '@/other/router/routes';
+import { BOOK_KEYS } from '@/types/book';
 
 import type { TServerRoute } from '@/lib/pageData/routes/types';
 
@@ -21,7 +23,7 @@ export const audioRoute: TServerRoute<'audio'> = {
     if (!hasBookAudio(bookId)) return null;
 
     return {
-      data: { book, singers: getSingers(bookId), tracks: getSingerTracks(bookId) },
+      data: { book: pickBook(book, BOOK_KEYS.AUDIO), singers: getSingers(bookId), tracks: getSingerTracks(bookId) },
       kind: ROUTE_KIND.AUDIO
     };
   },

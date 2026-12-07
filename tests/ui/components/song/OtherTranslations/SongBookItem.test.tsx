@@ -4,10 +4,12 @@ import SongBookItem from '@/components/song/OtherTranslations/SongBookItem';
 import { getBookLangLabel } from '@/other/helpers';
 import { loadSongPage } from '@/tests/helpers/pageData';
 
-import type { TBookDescription } from '@/types/book';
+import type { TBookOf } from '@/types/book';
 
-let description: TBookDescription;
-let hidden: TBookDescription;
+type TVariant = TBookOf<'VARIANT'>;
+
+let description: TVariant;
+let hidden: TVariant;
 
 beforeAll(async () => {
   const { descriptions } = (await loadSongPage('in-several-books')).data;
@@ -15,7 +17,7 @@ beforeAll(async () => {
   hidden = { ...description, hidden: true };
 });
 
-const renderItem = (props: Partial<{ description: TBookDescription; disabled: boolean; isActive: boolean }> = {}) =>
+const renderItem = (props: Partial<{ description: TVariant; disabled: boolean; isActive: boolean }> = {}) =>
   render(
     <ul>
       <SongBookItem description={description} href="/somewhere/" {...props} />

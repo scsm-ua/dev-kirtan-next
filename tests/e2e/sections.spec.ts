@@ -1,7 +1,7 @@
 import { expect, findPage, markDocument, pathOf, test, waitForApp } from '@/tests/helpers/e2e';
 
 import type { Page } from '@playwright/test';
-import type { TContentGroup } from '@/types/common';
+import type { TListGroup } from '@/types/common';
 
 /**
  * Sections of the index pages: letters scroll to their section; an author
@@ -21,28 +21,26 @@ function offsetFromTop(page: Page, id: string): Promise<number> {
 }
 
 /** A group in the middle: the page can scroll it to the top. */
-function middleGroup(groups: TContentGroup[]): TContentGroup {
+function middleGroup(groups: TListGroup[]): TListGroup {
   return groups[Math.floor(groups.length / 3)];
 }
 
 const scrollTop = (page: Page) => page.locator('.Layout__content').evaluate((el) => el.scrollTop);
 
 test('a row of the all-authors page opens the page of the author, without a new document', async ({ page }) => {
-  const authors = findPage('authors', 'an author with a page', (candidate) =>
-    candidate.data.groups.some((group) => group.authorId)
-  );
+  const authors = findPage('authors', 'an author with a page', (candidate) => candidate.data.authors.length > 0);
   const { bookId } = authors.route;
-  const group = authors.data.groups.find((candidate) => candidate.authorId);
+  const [author] = authors.data.authors;
 
   await page.goto(pathOf(authors));
   await waitForApp(page);
   const isSameDocument = await markDocument(page);
 
-  await page.locator(`.AuthorList a[href="/${bookId}/authors/${group.authorId}/"]`).click();
+  await page.locator(`.AuthorList a[href="/${bookId}/authors/${author.id}/"]`).click();
 
-  await expect(page).toHaveURL((url) => url.pathname === `/${bookId}/authors/${group.authorId}/`);
-  await expect(page.locator('h1')).toHaveText(group.name);
-  await expect(page.locator('.AuthorSongs .ContentItem')).toHaveCount(group.items.length);
+  await expect(page).toHaveURL((url) => url.pathname === `/${bookId}/authors/${author.id}/`);
+  await expect(page.locator('h1')).toHaveText(author.name);
+  await expect(page.locator('.AuthorSongs .ContentItem')).toHaveCount(author.count);
   expect(await isSameDocument()).toBe(true);
 });
 

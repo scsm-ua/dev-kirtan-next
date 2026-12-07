@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import type { TBookDescription } from '@/types/book';
+import type { TPageBook } from '@/types/book';
 import type { TPageData, TRoute } from '@/types/pageData';
 
 /**/
@@ -35,7 +35,7 @@ export type TServerRoute<K extends TRouteKind> = {
   /** Routes of this kind the book has; empty when it has none. The only "exists" rule. */
   list(bookId: string): Array<TRouteOf<K>>;
   /** Kind and data of the page, or `null` when the route has no page. */
-  load(route: TRouteOf<K>, book: TBookDescription): Promise<TLoaded<K> | null>;
+  load(route: TRouteOf<K>, book: TPageBook): Promise<TLoaded<K> | null>;
   /** Next metadata; the client head is cut from it. */
   meta(route: TRouteOf<K>): Promise<Partial<Metadata>>;
   /**

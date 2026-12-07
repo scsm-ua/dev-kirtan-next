@@ -38,6 +38,29 @@ export function getBooksMap(): TBooksMap {
   return readJson(BOOKS_DIR, 'songbooks.json');
 }
 
+/**
+ * The books as page data has them: without the settings only the build reads
+ * (the audio filter, the canonical book, the locale, the render settings).
+ */
+export function getPageBooksMap(): TBooksMap {
+  return Object.fromEntries(
+    Object.entries(getBooksMap()).map(([bookId, book]) => [
+      bookId,
+      Object.fromEntries(
+        Object.entries(book).filter(([key]) => !['audio', 'canonical_to', 'locale', 'render'].includes(key))
+      ) as TBooksMap[string]
+    ])
+  );
+}
+
+/**
+ * What a page has of its book: only these settings, and no key for a setting
+ * the book does not have.
+ */
+export function getBookFields(bookId: string, keys: string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(getBooksMap()[bookId]).filter(([key]) => keys.includes(key)));
+}
+
 /**/
 export function getBookIds(): string[] {
   return Object.keys(getBooksMap());

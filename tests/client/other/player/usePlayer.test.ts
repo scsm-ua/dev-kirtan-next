@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { playerManager } from '@/other/player/PlayerManager';
-import { useControllerSnapshot, usePlayer } from '@/other/player/usePlayer';
+import { useControllerSnapshot, usePlayer, usePlayerAlias } from '@/other/player/usePlayer';
 import { PagePathContext } from '@/other/router/pagePath';
 import { FAKE_TYPE, fakeUrl, getFakeAdapter, resetPlayers } from '@/tests/helpers/player';
 
@@ -127,6 +127,65 @@ describe('usePlayer', () => {
     expect(result.current.controller).not.toBe(playing);
     expect(result.current.controller.originPath).toBe('/en/other-page/');
     expect(result.current.isActive).toBe(false);
+  });
+});
+
+describe('usePlayerAlias', () => {
+  const renderAlias = (name: string, path = PAGE_PATH) =>
+    renderHook(() => usePlayerAlias(fakeUrl(name)), {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(PagePathContext.Provider, { value: path }, children)
+    });
+
+  it('is idle and registers no player of its own', () => {
+    const { result } = renderAlias('a');
+
+    expect(result.current.snapshot).toEqual({ status: 'idle', position: 0, duration: null });
+    expect(result.current.isActive).toBe(false);
+    expect(playerManager.find(`${PAGE_PATH}|${fakeUrl('a')}`)).toBeNull();
+    // Without a player of this recording on the page there is nothing to start.
+    act(() => result.current.toggle());
+    expect(playerManager.getSnapshot().active).toBeNull();
+  });
+
+  it('starts the player the page has for this recording, then shows and toggles it', () => {
+    const owner = renderPlayer('a').result.current.controller;
+    renderPlayer('b');
+    const { result } = renderAlias('a');
+
+    act(() => result.current.toggle());
+    act(() => getFakeAdapter('a').events.onStatus('playing'));
+
+    expect(playerManager.getSnapshot().active).toBe(owner);
+    expect(playerManager.getSnapshot().hasNext).toBe(true);
+    expect(result.current.isActive).toBe(true);
+    expect(result.current.snapshot.status).toBe('playing');
+
+    act(() => result.current.toggle());
+    expect(getFakeAdapter('a').pause).toHaveBeenCalledOnce();
+  });
+
+  it('is not the row of another recording that plays', () => {
+    const b = renderPlayer('b').result.current.controller;
+    const { result } = renderAlias('a');
+
+    act(() => b.play());
+
+    expect(result.current.isActive).toBe(false);
+  });
+
+  it('follows the same recording playing from another page, and does not take it over', async () => {
+    const first = renderPlayer('a');
+    const playing = first.result.current.controller;
+    act(() => playing.play());
+    first.unmount();
+    await flush();
+
+    const { result } = renderAlias('a', '/en/other-page/');
+    expect(result.current.isActive).toBe(true);
+
+    act(() => result.current.toggle());
+    expect(playerManager.getSnapshot().active).toBe(playing);
   });
 });
 

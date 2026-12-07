@@ -181,7 +181,7 @@ describe('mapItem', () => {
     const song = {
       author: ['by Author Line'],
       meta: { first_line: 'first line', page: 7, author: 'Meta Author' },
-      resources: { audio: [{ title: 'Singer' }] }
+      resources: { audio: [{ embed_url: 'https://example.com/a', title: 'Singer' }, { embed_url: 'https://example.com/b', title: 'Other' }] }
     };
 
     expect(map(song)).toEqual({
@@ -189,10 +189,9 @@ describe('mapItem', () => {
       author: 'Meta Author',
       id: 'some-song',
       page: 7,
-      pages: [7],
       title: 'Some Song',
       type: 'song',
-      has: { audio: true, translation: true }
+      audio: { singer: 'Singer', url: 'https://example.com/a' }
     });
   });
 
@@ -214,7 +213,13 @@ describe('mapItem', () => {
   });
 
   it('marks a song without audio or translation', () => {
-    expect(map({ meta: { translation: 'no' } }).has).toEqual({ audio: false, translation: false });
+    const item = map({ meta: { translation: 'no' } });
+
+    expect(item.has).toEqual({ translation: false });
+    expect(item).not.toHaveProperty('audio');
+    // A song with a translation has no mark at all.
+    expect(map({ meta: {} })).not.toHaveProperty('has');
+    expect(map({ meta: { translation: 'yes' } })).not.toHaveProperty('has');
   });
 });
 
@@ -281,7 +286,8 @@ describe('transformContents', () => {
       pages: ['5/1', 9],
       title: 'One',
       type: 'song',
-      has: { audio: true, translation: true }
+      // The singer in the language of the book.
+      audio: { singer: 'Singer', url: 'https://example.com/singer' }
     };
 
     expect(readJson(dir, 'contents.json')).toEqual([
@@ -294,19 +300,15 @@ describe('transformContents', () => {
             author: 'by Author B',
             id: 'two',
             page: '5/2',
-            pages: ['5/2'],
             title: 'Two',
-            type: 'song',
-            has: { audio: false, translation: true }
+            type: 'song'
           },
           {
             author: null,
             id: 'about',
             page: 1,
-            pages: [1],
             title: 'About',
-            type: 'page',
-            has: { audio: false, translation: true }
+            type: 'page'
           },
           { ...one, page: 9 }
         ]

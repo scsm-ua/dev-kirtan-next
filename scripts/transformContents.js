@@ -334,6 +334,8 @@ function mapItem(item, song, seenSongIds) {
   const altAliasNames = getAltFirstLines(song.meta);
 
   const hasNoAuthor = song.meta?.['no-author'] === 1;
+  const audio = song.resources?.audio?.[0];
+  const pages = getPages(song.meta);
 
   return {
     aliasName: song.meta.first_line,
@@ -343,14 +345,14 @@ function mapItem(item, song, seenSongIds) {
       : song.meta?.author || (song.author && song.author[0]) || null,
     id: item.id,
     page: getPage(song.meta, item.id, seenSongIds),
-    pages: getPages(song.meta),
+    // Only for a song on several pages: one page is `page` itself.
+    ...(pages.length > 1 ? { pages } : {}),
     title: item.title,
     type: getItemType(item),
-    has: {
-      audio: song.resources?.audio?.length > 0,
-      translation:
-        !('translation' in song.meta) || song.meta.translation !== 'no'
-    }
+    // The first recording, only for a song with audio: the play button of a list row starts it.
+    ...(audio ? { audio: { singer: audio.title, url: audio.embed_url } } : {}),
+    // Only the rare item without a translation has the mark: check `has?.translation === false`.
+    ...(song.meta.translation === 'no' ? { has: { translation: false } } : {})
   };
 }
 

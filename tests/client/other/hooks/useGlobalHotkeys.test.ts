@@ -1,7 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { SHOW_UNKNOWN_AUTHORS_KEY } from '@/components/authors/UnknownAuthors';
 import { useGlobalHotkeys } from '@/other/hooks/useGlobalHotkeys';
 import { notifyLocationChange } from '@/other/router/location';
 import { navigate } from '@/other/router/navigate';
@@ -127,33 +126,33 @@ describe('useGlobalHotkeys', () => {
   });
 
   describe('"A"', () => {
-    it('toggles the unknown authors on the authors page', () => {
-      const toggle = listen('kirtan:toggleUnknownAuthors');
-      renderAt('/en/authors/');
+    it.each(['/en/contents/', '/en/authors/', '/en/authors/some-author/'])(
+      'opens the page of the songs without an author from %s',
+      (path) => {
+        renderAt(path);
+
+        press('A');
+
+        expect(navigate).toHaveBeenCalledExactlyOnceWith('/en/authors/unknown/');
+      }
+    );
+
+    it('goes back to all authors when pressed on that page', () => {
+      renderAt('/en/authors/unknown/');
 
       press('A');
 
-      expect(toggle).toHaveBeenCalledOnce();
-      expect(navigate).not.toHaveBeenCalled();
-    });
-
-    it('opens the authors page with the unknown authors shown from elsewhere', () => {
-      renderAt('/en/contents/');
-
-      press('A');
-
-      expect(sessionStorage.getItem(SHOW_UNKNOWN_AUTHORS_KEY)).toBe('1');
       expect(navigate).toHaveBeenCalledExactlyOnceWith('/en/authors/');
     });
 
     // The key is not turned off there: the address has no page, so it ends on the 404.
-    it('opens the address of the authors page in a book without author pages too', () => {
+    it('opens that address in a book without author pages too', () => {
       const bookId = getBookIds().find((id) => getBooksMap()[id].no_authors_page);
       renderAt(`/${bookId}/contents/`);
 
       press('A');
 
-      expect(navigate).toHaveBeenCalledExactlyOnceWith(`/${bookId}/authors/`);
+      expect(navigate).toHaveBeenCalledExactlyOnceWith(`/${bookId}/authors/unknown/`);
     });
   });
 

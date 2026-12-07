@@ -48,7 +48,7 @@ Detailed docs live in `.github/instructions/` (shared with Copilot). Before chan
 | `pages.instructions.md` | markdown page content type, About page and its header button — `components/page/**`, `components/content/**`, `lib/page.ts`, `lib/about.ts`, `lib/content/**` |
 | `player-widget.instructions.md` | audio player, dock, plugins — `components/player/**`, `other/player/**`, `types/player.ts` |
 | `song-audio-player.instructions.md` | player on the song page — `components/song/AudioList/**`, `SongHeader`, `SongBody` |
-| `audio-pages.instructions.md` | `/[bookId]/audio` pages — `components/audio/**`, `lib/audio.ts` |
+| `audio-pages.instructions.md` | `/[bookId]/audio` pages, play buttons in the song lists — `components/audio/**`, `components/contents/**`, `lib/audio.ts` |
 | `learn-mode.instructions.md` | word-by-word Learn mode — `components/song/Verse/**`, `SongText`, `lib/song.ts` |
 | `song-navigation.instructions.md` | prev/next + swipe nav — `components/song/PrevNextNav/**` |
 | `global-hotkeys.instructions.md` | hotkeys and `kirtan:*` event bus — `other/hooks/useGlobalHotkeys.ts`, `components/common/GlobalHotkeys/**` |

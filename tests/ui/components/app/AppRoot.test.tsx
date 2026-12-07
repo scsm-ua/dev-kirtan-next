@@ -114,7 +114,7 @@ describe('AppRoot', () => {
     it('authors: a row per author page, and no songs', async () => {
       const page = await loadPage({ kind: 'authors', bookId }, 'authors');
       renderApp(page);
-      const authorIds = [...new Set(page.data.groups.flatMap((group) => (group.authorId ? [group.authorId] : [])))];
+      const authorIds = page.data.authors.map((author) => author.id);
 
       expect(document.querySelector('h1').textContent).toBe(translate(bookId, 'AUTHORS_PAGE.LINK_FULL_TITLE'));
       expect([...main().querySelectorAll('.AuthorList a')].map((link) => link.getAttribute('href'))).toEqual(
@@ -151,7 +151,7 @@ describe('AppRoot', () => {
     });
 
     it('audio: the singers with their counts and a player per recording', async () => {
-      const audioBookId = getBookIds().find((id) => getSongItems(id).some((item) => item.has.audio));
+      const audioBookId = getBookIds().find((id) => getSongItems(id).some((item) => !!item.audio));
       const page = await loadPage({ kind: 'audio', bookId: audioBookId }, 'audio');
       renderApp(page);
 
@@ -165,7 +165,7 @@ describe('AppRoot', () => {
     });
 
     it('audio of a singer: the name of the singer and only their recordings', async () => {
-      const audioBookId = getBookIds().find((id) => getSongItems(id).some((item) => item.has.audio));
+      const audioBookId = getBookIds().find((id) => getSongItems(id).some((item) => !!item.audio));
       const [singer] = (await loadPage({ kind: 'audio', bookId: audioBookId }, 'audio')).data.singers;
       const page = await loadPage({ kind: 'audio-singer', bookId: audioBookId, singerId: singer.id }, 'audio-singer');
       renderApp(page);

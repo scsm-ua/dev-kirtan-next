@@ -4,7 +4,8 @@ import {
   getAuthorsByBookId,
   getContentItemBySlug,
   getContentsByBookId,
-  getIndexesByBookId
+  getIndexesByBookId,
+  getItemPages
 } from '@/lib/contents';
 import { getBookIds, getItems, readBookFile } from '@/tests/helpers/books';
 import { findSong } from '@/tests/helpers/cases';
@@ -39,3 +40,18 @@ describe('getContentItemBySlug', () => {
     expect(getContentItemBySlug(bookId, 'no-such-item')).toBeNull();
   });
 });
+
+describe('getItemPages', () => {
+  const item = getItems(getBookIds()[0])[0];
+
+  it('gives the list of an item on several pages, the page of an item on one, nothing without a page', () => {
+    expect(getItemPages({ ...item, page: '5', pages: ['5', '9'] })).toEqual(['5', '9']);
+    expect(getItemPages({ ...item, page: '5', pages: undefined })).toEqual(['5']);
+    expect(getItemPages({ ...item, page: undefined, pages: undefined })).toEqual([]);
+  });
+
+  it.each(getBookIds())('%s lists the pages only of an item on several pages', (bookId) => {
+    expect(getItems(bookId).filter((entry) => entry.pages && entry.pages.length < 2)).toEqual([]);
+  });
+});
+

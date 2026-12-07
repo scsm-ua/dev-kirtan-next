@@ -23,8 +23,7 @@ function makeItem(page: string, pages: string[]): TContentItem {
     page,
     pages,
     title: 'Some Song',
-    type: 'song',
-    has: { audio: false, translation: true }
+    type: 'song'
   };
 }
 

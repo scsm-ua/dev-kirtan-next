@@ -8,7 +8,7 @@ import { getAuthorPath } from '@/other/paths';
 import { getAuthorIds, getBookIds } from '@/tests/helpers/books';
 import { loadPage } from '@/tests/helpers/pageData';
 
-import type { TContentGroup } from '@/types/common';
+import type { TAuthorRow } from '@/types/pageData';
 
 vi.stubEnv('NODE_ENV', 'production');
 afterAll(() => vi.unstubAllEnvs());
@@ -16,12 +16,11 @@ afterAll(() => vi.unstubAllEnvs());
 const bookIds = getBookIds().filter((bookId) => getAuthorIds(bookId).length > 0);
 
 /** Per book: the authors with a page, the rows of the list. */
-const authors = new Map<string, TContentGroup[]>();
+const authors = new Map<string, TAuthorRow[]>();
 
 beforeAll(async () => {
   for (const bookId of bookIds) {
-    const { groups } = (await loadPage({ kind: 'authors', bookId }, 'authors')).data;
-    authors.set(bookId, groups.filter(({ authorId }) => authorId));
+    authors.set(bookId, (await loadPage({ kind: 'authors', bookId }, 'authors')).data.authors);
   }
 });
 
@@ -47,7 +46,7 @@ describe.each(bookIds)('AuthorList of %s', (bookId) => {
         .sort(byHref)
     );
     // In the order of the page data.
-    expect(rows.map((row) => row.name)).toEqual(authors.get(bookId).map((group) => group.name));
+    expect(rows.map((row) => row.name)).toEqual(authors.get(bookId).map((author) => author.name));
   });
 
   it('says what the number is in its tooltip, and has the chevron of the contents', () => {
@@ -72,8 +71,8 @@ describe.each(bookIds)('AuthorList of %s', (bookId) => {
 });
 
 describe('cases the rules above rely on', () => {
-  it.each(bookIds)('%s spells an author in one way: one group per author', (bookId) => {
-    const ids = authors.get(bookId).map(({ authorId }) => authorId);
+  it.each(bookIds)('%s spells an author in one way: one row per author', (bookId) => {
+    const ids = authors.get(bookId).map(({ id }) => id);
 
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
   });

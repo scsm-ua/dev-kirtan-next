@@ -8,7 +8,7 @@ import { MAX_DESCRIPTION_LENGTH } from '@/other/metadata/helpers/constants';
 import { fitPageTitle, getBookPageTitle } from '@/other/metadata/helpers/getPageTitle';
 import { getCapitalizedFirstLine } from '@/other/metadata/helpers/getSongPageTitle';
 import { listDescription, withDescription } from '@/other/metadata/helpers/listDescription';
-import { getAuthorPage } from '@/other/paths';
+import { getAuthorPage, UNKNOWN_AUTHOR_ID } from '@/other/paths';
 import type { AuthorPageProps } from '@/types/book';
 import type { TAuthor, TContentItem } from '@/types/common';
 
@@ -37,8 +37,8 @@ export function getAuthorTitle(bookId: string, author: TAuthor): string {
  */
 function getSongsToName(author: TAuthor): Array<TContentItem> {
   return [
-    ...author.items.filter((item) => item.has.audio),
-    ...author.items.filter((item) => !item.has.audio)
+    ...author.items.filter((item) => item.audio),
+    ...author.items.filter((item) => !item.audio)
   ];
 }
 
@@ -69,12 +69,27 @@ export function getAuthorDescription(bookId: string, author: TAuthor): string {
  * Head of `/<bookId>/authors/<authorId>/`. Language alternates go to the
  * primary books that have the author: the id of an author is the same in
  * every book.
+ *
+ * The page of the songs without an author (the id `unknown`) is hidden:
+ * `noindex, follow`, no language alternates, the text of the all-authors page.
+ * Its title names the book, so it differs from every other page.
  */
 export async function getAuthorPageMeta({
   params
 }: AuthorPageProps): Promise<Partial<Metadata>> {
   const { authorId, bookId } = await params;
   const author = getBookAuthor(bookId, authorId);
+
+  if (author && authorId === UNKNOWN_AUTHOR_ID) {
+    return getPageMeta({
+      bookId,
+      descriptionKey: 'AUTHORS_PAGE.HEAD.DESCRIPTION',
+      noindex: true,
+      page: getAuthorPage(authorId),
+      pageName: author.name
+    });
+  }
+
   const meta = getPageMeta({
     bookId,
     descriptionKey: 'AUTHORS_PAGE.HEAD.DESCRIPTION',

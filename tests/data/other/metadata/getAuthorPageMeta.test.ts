@@ -92,8 +92,8 @@ describe.each(bookIds)('author page meta of %s', (bookId) => {
     for (const author of authors) {
       const { description } = await getMeta(bookId, author.id);
       const ordered = [
-        ...author.items.filter((item) => item.has.audio),
-        ...author.items.filter((item) => !item.has.audio)
+        ...author.items.filter((item) => !!item.audio),
+        ...author.items.filter((item) => !!!item.audio)
       ].map(asName);
       const { listed, named } = readNames(description, ordered);
 
@@ -148,5 +148,17 @@ describe('getAuthorPageMeta', () => {
 
     expect(meta.title).toBe(`${book.title_full_short || book.title} | ${SITE_NAME}`);
     expect(meta.description).toBeTruthy();
+  });
+
+  it('hides the page of the songs without an author: noindex, no language versions, a title with the book', async () => {
+    const [bookId] = bookIds;
+    const book = getBooksMap()[bookId];
+    const meta = await getMeta(bookId, 'unknown');
+    const name = translate(bookId, 'AUTHORS_PAGE.UNKNOWN_AUTHOR');
+
+    expect(meta.title).toBe(`${name} – ${book.title_full_short || book.title} | ${SITE_NAME}`);
+    expect(meta.robots).toMatchObject({ index: false });
+    expect(meta.alternates).toEqual({ canonical: `/${bookId}/authors/unknown/` });
+    expect(meta.description).toBe((await getMeta(bookId, 'no-such-author')).description);
   });
 });

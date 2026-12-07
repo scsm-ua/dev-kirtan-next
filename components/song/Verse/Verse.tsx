@@ -22,9 +22,47 @@ type Props = {
   length: number;
   meta: TSong['meta'];
   mode: TViewMode;
+  /** False when no verse text follows the subtitle: verse mode then hides the subtitle. See `getSubtitlesWithVerses`. */
+  subtitleHasVerses?: boolean;
   verse: TVerse;
   wbwMode?: TWbwMode;
 };
+
+/** Images of the translation: the only part of it that verse mode shows. */
+function getTranslationImages(translationLines: string[]) {
+  return translationLines.filter(isImageOnlyLine);
+}
+
+/** Whether verse mode shows anything of the verse besides its subtitle. */
+function hasVerseModeContent(verse: TVerse, meta: TSong['meta']) {
+  const { number, text, translation, word_by_word } = verse;
+  if (!number && meta?.styles?.verses?.inline?.bold === false) {
+    return false;
+  }
+  return (
+    text?.length > 0 ||
+    word_by_word?.length > 0 ||
+    getTranslationImages(processTranslationLines(translation, 'VerseTranslation')).length > 0
+  );
+}
+
+/**
+ * Per verse: whether its subtitle is followed by something that verse mode
+ * shows, in the verse itself or in the next ones up to the next subtitle.
+ * A subtitle over translation-only verses (a commentary, a footnote) is not.
+ */
+export function getSubtitlesWithVerses(verses: TVerse[], meta: TSong['meta']): boolean[] {
+  const result: boolean[] = new Array(verses.length).fill(false);
+  let followed = false;
+  for (let i = verses.length - 1; i >= 0; i--) {
+    followed = followed || hasVerseModeContent(verses[i], meta);
+    result[i] = followed;
+    if (verses[i].subtitle?.length > 0) {
+      followed = false;
+    }
+  }
+  return result;
+}
 
 /**
  *
@@ -36,6 +74,7 @@ function Verse({
   length,
   meta,
   mode,
+  subtitleHasVerses = true,
   verse,
   wbwMode = WBW_MODE.CLASSICAL
 }: Props) {
@@ -51,14 +90,16 @@ function Verse({
     [translation]
   );
   const translationImages = useMemo(
-    () => translationLines.filter(isImageOnlyLine),
+    () => getTranslationImages(translationLines),
     [translationLines]
   );
   const hasTranslationImages = translationImages.length > 0;
+  // Verse mode hides a subtitle that no verse follows.
+  const showSubtitle = subtitle?.length > 0 && (mode !== VIEW_MODE.VERSE || subtitleHasVerses);
   if (mode === VIEW_MODE.TRANSLATION && !hasTranslation) {
     return null;
   }
-  if (mode === VIEW_MODE.VERSE && !hasOriginal && !subtitle?.length && !hasTranslationImages) {
+  if (mode === VIEW_MODE.VERSE && !hasOriginal && !showSubtitle && !hasTranslationImages) {
     return null;
   }
   if (
@@ -94,7 +135,7 @@ function Verse({
 
   return (
     <div className={(classnames as any)('Verse', verse.isLong && 'Verse--long')} data-mode={mode}>
-      {subtitle?.length > 0 && (
+      {showSubtitle && (
         <div className={stCls}>
           {groupLines(subtitle).map((group, index) => (
             <div key={index}>

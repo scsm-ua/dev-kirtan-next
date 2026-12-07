@@ -1,6 +1,6 @@
 'use client';
 import classNames from 'classnames';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import './SongText.scss';
 
@@ -10,7 +10,7 @@ import {
 } from '@/other/userPreferrences';
 import DisplayModeMenu from '@/components/common/DisplayModeMenu/DisplayModeMenu';
 import ThreeModeSwitch from '@/components/common/ThreeModeSwitch/ThreeModeSwitch';
-import Verse from '@/components/song/Verse/Verse';
+import Verse, { getSubtitlesWithVerses } from '@/components/song/Verse/Verse';
 import { useSongModes } from '@/other/hooks/useSongModes';
 import { translate } from '@/other/i18n';
 
@@ -38,6 +38,10 @@ function SongText({ bookId, label, song }: Props) {
 
   const { hasWbw, fullInlineWbw, hasVersesTranslations, hasVersesText } = song;
   const allowInline = fullInlineWbw || forceInline;
+  const subtitlesWithVerses = useMemo(
+    () => getSubtitlesWithVerses(song.verses, song.meta),
+    [song.verses, song.meta]
+  );
   const effectiveMode: TViewMode =
     !hasVersesTranslations && (mode === VIEW_MODE.TRANSLATION || mode === VIEW_MODE.ALL)
       ? VIEW_MODE.VERSE
@@ -206,6 +210,7 @@ function SongText({ bookId, label, song }: Props) {
             length={arr.length}
             meta={song.meta}
             mode={effectiveMode}
+            subtitleHasVerses={subtitlesWithVerses[idx]}
             verse={verse}
             wbwMode={effectiveWbwMode}
           />

@@ -55,7 +55,8 @@ describe.each(getBookIds())('contents.json of %s', (bookId) => {
     checkSongs((item, song) => {
       const pages = toArray(song.meta.page);
 
-      if (JSON.stringify(item.pages) !== JSON.stringify(pages)) return 'pages differ';
+      // Only a song on several pages has the list: else `page` is its only page.
+      if (JSON.stringify(item.pages) !== JSON.stringify(pages.length > 1 ? pages : undefined)) return 'pages differ';
       if (pages.length ? !pages.includes(item.page) : item.page != null) return 'page is not one of pages';
       return false;
     });
@@ -65,7 +66,7 @@ describe.each(getBookIds())('contents.json of %s', (bookId) => {
     const seen = new Set<string>();
 
     checkSongs((item) => {
-      if (item.pages.length < 2) return false;
+      if (!item.pages) return false;
 
       const expected = item.pages[seen.has(item.id) ? 1 : 0];
       seen.add(item.id);
@@ -73,10 +74,13 @@ describe.each(getBookIds())('contents.json of %s', (bookId) => {
     });
   });
 
-  it('knows whether a song has audio and a translation', () => {
+  it('knows the first recording of a song and whether it has a translation', () => {
     checkSongs((item, song) => {
-      if (item.has.audio !== !!song.resources?.audio?.length) return 'has.audio is wrong';
-      if (item.has.translation !== (song.meta.translation !== 'no')) return 'has.translation is wrong';
+      const [audio] = song.resources?.audio ?? [];
+      const expected = audio && { singer: audio.title, url: audio.embed_url };
+
+      if (JSON.stringify(item.audio) !== JSON.stringify(expected)) return 'audio is not the first recording';
+      if (JSON.stringify(item.has) !== JSON.stringify(song.meta.translation === 'no' ? { translation: false } : undefined)) return 'has.translation is wrong';
       return false;
     });
   });

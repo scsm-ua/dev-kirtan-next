@@ -4,11 +4,12 @@ import { useEffect } from 'react';
 import {
   getSongbookPagePath,
   getSongbookPath,
-  SONGBOOK_PAGE
+  getUnknownAuthorPath,
+  SONGBOOK_PAGE,
+  UNKNOWN_AUTHOR_ID
 } from '@/other/paths';
 import { navigate } from '@/other/router/navigate';
 import { parsePath, ROUTE_KIND } from '@/other/router/routes';
-import { SHOW_UNKNOWN_AUTHORS_KEY } from '@/components/authors/UnknownAuthors';
 import { useAppLocation } from '@/other/router/location';
 import { VIEW_MODE, WBW_MODE } from '@/types/common';
 import type { TViewMode, TWbwMode } from '@/types/common';
@@ -57,7 +58,8 @@ export function useGlobalHotkeys({ onShowHelp }: Config): void {
   useEffect(() => {
     const bookId = pathname.split('/').filter(Boolean)[0] ?? '';
     // The page kind comes from the URL table; it is unknown on full-load pages (analyze, export).
-    const kind = parsePath(pathname)?.kind;
+    const route = parsePath(pathname);
+    const kind = route?.kind;
     const isSongPage = kind === ROUTE_KIND.ITEM;  // Songs and markdown pages.
 
     function handleKeyDown(e: KeyboardEvent): void {
@@ -97,12 +99,12 @@ export function useGlobalHotkeys({ onShowHelp }: Config): void {
           break;
 
         case 'A':
-          if (kind === ROUTE_KIND.AUTHORS) {
-            window.dispatchEvent(new CustomEvent('kirtan:toggleUnknownAuthors'));
-          } else {
-            sessionStorage.setItem(SHOW_UNKNOWN_AUTHORS_KEY, '1');
-            navigate(getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS));
-          }
+          // The songs without an author; pressed there, back to all authors.
+          navigate(
+            route?.kind === ROUTE_KIND.AUTHOR && route.authorId === UNKNOWN_AUTHOR_ID
+              ? getSongbookPagePath(bookId, SONGBOOK_PAGE.AUTHORS)
+              : getUnknownAuthorPath(bookId)
+          );
           break;
 
         case 'l':

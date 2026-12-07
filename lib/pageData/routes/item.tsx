@@ -1,5 +1,5 @@
 import { getAuthorId } from '@/lib/authors';
-import { getBooksMap, getCanonicalBookId } from '@/lib/books';
+import { getBooksMap, getCanonicalBookId, pickBook } from '@/lib/books';
 import { pageHandler } from '@/lib/content/page';
 import { songHandler } from '@/lib/content/song';
 import { getContentItemBySlug, getContentsByBookId } from '@/lib/contents';
@@ -11,9 +11,10 @@ import LdJsonPage from '@/other/metadata/LdJsonPage';
 import LdJsonSong from '@/other/metadata/LdJsonSong';
 import { ROUTE_KIND } from '@/other/router/routes';
 import { ITEM_TYPE } from '@/types/common';
+import { BOOK_KEYS } from '@/types/book';
 
 import type { ReactNode } from 'react';
-import type { TBookDescription } from '@/types/book';
+import type { TPageBook } from '@/types/book';
 import type { TItemType } from '@/types/common';
 import type { TPageDataOf } from '@/types/pageData';
 import type { TNavItemsMap } from '@/types/song';
@@ -25,7 +26,7 @@ type TItemTypeDef<T extends TItemType> = {
   /** Loads through the type's content handler; `data` holds pre-rendered values. */
   load(
     route: TRouteOf<'item'>,
-    book: TBookDescription,
+    book: TPageBook,
     nav: TNavItemsMap
   ): Promise<Extract<TLoaded<'item'>, { kind: T }> | null>;
 };
@@ -52,8 +53,10 @@ const ITEM_TYPES: { [T in TItemType]: TItemTypeDef<T> } = {
       return {
         data: {
           ...(authorId && { authorId }),
-          book,
-          descriptions: getBookDescriptionsByBook(slug, getBooksMap()),
+          book: pickBook(book, BOOK_KEYS.ITEM),
+          descriptions: getBookDescriptionsByBook(slug, getBooksMap()).map((description) =>
+            pickBook(description, BOOK_KEYS.VARIANT)
+          ),
           nav,
           song,
           telegraphUrl: await getTelegraphUrl(bookId, slug)
@@ -81,7 +84,7 @@ const ITEM_TYPES: { [T in TItemType]: TItemTypeDef<T> } = {
 
       return {
         data: {
-          book,
+          book: pickBook(book, BOOK_KEYS.ITEM),
           nav,
           page: { bodyHtml: renderMarkdownBody(page.body), meta: page.meta }
         },

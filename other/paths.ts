@@ -86,6 +86,20 @@ export function getAuthorPath(bookId: string, authorId: string): string {
 }
 
 /**
+ * Last segment of the page of the songs without an author. It stands where an
+ * author slug does, so no author of `source/authors.json` may have this slug.
+ */
+export const UNKNOWN_AUTHOR_ID = 'unknown';
+
+/**
+ * Songs without an author: `/bn/authors/unknown/`. A hidden page: nothing
+ * links to it, the Shift+A hotkey opens it.
+ */
+export function getUnknownAuthorPath(bookId: string): string {
+  return getAuthorPath(bookId, UNKNOWN_AUTHOR_ID);
+}
+
+/**
  * Song (or markdown page) item: `/bn/sri-guru-carana-padma/`.
  */
 export function getSongPath(bookId: string, slug: string): string {
@@ -98,7 +112,7 @@ export function getSongPath(bookId: string, slug: string): string {
  */
 export function getSongPathWithPage(
   bookId: string,
-  song: TContentItem,
+  song: Pick<TContentItem, 'id' | 'page' | 'pages'>,
   page?: string
 ): string {
   if (!page) {

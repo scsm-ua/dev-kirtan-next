@@ -178,6 +178,55 @@ test.describe('the dock moves through the recordings of the page', () => {
   });
 });
 
+test('a row of the contents plays its song, and the contents become the playlist', async ({ page }) => {
+  type TContents = ReturnType<typeof findPage<'contents'>>;
+  /** Songs with a recording, each recording once, in the order of the page. */
+  const rows = ({ data }: TContents) => {
+    const seen = new Set<string>();
+    return data.groups
+      .flatMap((group) => group.items)
+      .filter((item) => !item.title.includes('(hidden)'))
+      .flatMap((item) => {
+        const track = item.audio;
+        if (!track || seen.has(track.url)) return [];
+        seen.add(track.url);
+        return [{ item, track }];
+      });
+  };
+  // The stand-in source of the tests is the SoundCloud widget.
+  const contents = findPage(
+    'contents',
+    'contents whose first two recordings are on SoundCloud',
+    (candidate) => rows(candidate).length > 1 && rows(candidate).slice(0, 2).every(({ track }) => track.url.includes('soundcloud.com'))
+  );
+  const [first, second] = rows(contents);
+  const transportNext = dock(page).locator('.PlayerDock__transport > button').last();
+
+  await page.goto(pathOf(contents));
+  await waitForApp(page);
+  const isSameDocument = await markDocument(page);
+  const buttons = page.locator('main .ContentItem__embed');
+
+  // The button is on the row, which is a link: the click plays and does not open the song.
+  await buttons.nth(0).locator('button.PlayToggle').click();
+  await expect(dock(page).locator('.PlayerDock__name')).toHaveText(first.item.title);
+  await expect(dock(page).locator('.PlayerDock__subtitle')).toHaveText(first.track.singer);
+  await expect(buttons.nth(0)).toHaveClass(/PlayerButton--active/);
+  await expect(page).toHaveURL(pathOf(contents));
+
+  // The rest of the row still opens the song; the playlist of the contents goes on from there.
+  await page.locator('main .ContentItem__title').first().click();
+  await expect(page).not.toHaveURL(pathOf(contents));
+  await transportNext.click();
+  await expect(dock(page).locator('.PlayerDock__name')).toHaveText(second.item.title);
+
+  // The dock title leads back to the row of the playing track.
+  await dock(page).locator('.PlayerDock__name').click();
+  await expect(page).toHaveURL(pathOf(contents));
+  await expect(page.locator('main .PlayerButton--active')).toBeInViewport();
+  expect(await isSameDocument()).toBe(true);
+});
+
 test('closing the dock stops the playback', async ({ page }) => {
   const song = findPage('song', 'a song with recordings', (candidate) => candidate.data.song.resources?.audio?.length > 0);
 

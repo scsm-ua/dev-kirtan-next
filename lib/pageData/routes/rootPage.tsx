@@ -2,7 +2,7 @@ import LdJson from '@/other/metadata/LdJson';
 import { ROUTE_KIND } from '@/other/router/routes';
 
 import type { Metadata } from 'next';
-import type { BookListPageProps, TBookDescription } from '@/types/book';
+import type { BookListPageProps, TPageBook } from '@/types/book';
 import type { TLdJsonPageKey } from '@/other/metadata/LdJson';
 import type { TSongbookPage } from '@/other/paths';
 import type { TPageDataOf } from '@/types/pageData';
@@ -17,7 +17,7 @@ type TRootRoute = { bookId: string; kind: TRootKind };
 
 type TOptions<K extends TRootKind> = {
   /** Data of the page; all server work is done here. */
-  data(bookId: string, book: TBookDescription): TPageDataOf<K>['data'];
+  data(bookId: string, book: TPageBook): TPageDataOf<K>['data'];
   /** Translations key of the JSON-LD (`<key>.SCHEMA.NAME`); without it the page has none. */
   ldKey?: TLdJsonPageKey;
   meta(props: BookListPageProps): Promise<Partial<Metadata>>;
@@ -44,7 +44,7 @@ export function defineRootPage<K extends TRootKind>(
         )
       : undefined,
     list: (bookId: string) => [{ kind, bookId }],
-    load: async ({ bookId }: TRootRoute, book: TBookDescription) => ({
+    load: async ({ bookId }: TRootRoute, book: TPageBook) => ({
       data: data(bookId, book),
       kind
     }),

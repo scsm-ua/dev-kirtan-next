@@ -45,7 +45,7 @@ describe.each(getBookIds())('buildExportHtml of %s', (bookId) => {
 
   it('marks the songs that have no translation', () => {
     const untranslated = getSongItems(bookId)
-      .filter((item) => !item.has.translation)
+      .filter((item) => item.has?.translation === false)
       .map((item) => item.id);
     const marked = matches(body, /<section class="song" id="song-([^"]+)" data-translated="0">/g);
 

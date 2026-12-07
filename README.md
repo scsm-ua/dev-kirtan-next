@@ -249,7 +249,7 @@ NEXT_PUBLIC_SEARCH_API_KEY="SEARCH_API_KEY"
 
 ## Deployment (GitHub Actions)
 
-> For the initial GitHub Pages / secrets / token setup steps in the GitHub UI, see [PAGES-DEPLOY.md](PAGES-DEPLOY.md).
+> For the initial GitHub Pages / variables setup steps in the GitHub UI, see [PAGES-DEPLOY.md](PAGES-DEPLOY.md).
 
 The [.github/workflows/build_and_deploy.yml](.github/workflows/build_and_deploy.yml) workflow is triggered manually (`workflow_dispatch`) and does:
 
@@ -285,7 +285,6 @@ Managed under repo Settings → **Secrets and variables → Actions**.
 - `NEXT_PUBLIC_SEARCH_ACCOUNT_ID`
 - `NEXT_PUBLIC_SEARCH_API_KEY`
 
-**Repository secrets** (Secrets tab):
-- `GH_TOKEN` — a personal access token (or fine-grained token) with `contents: write` on this repo, used by the deploy action to push the built site to the `gh-pages` branch.
+**Secrets:** none. The deploy step pushes the built site to the `gh-pages` branch with the workflow's built-in `GITHUB_TOKEN`; the job grants it `contents: write` in `build_and_deploy.yml`. GitHub creates this token for each run, so there is nothing to set up and nothing that expires.
 
 > The `env/.env.*` files are **not** used by CI — the workflow injects env vars directly, so CI values are controlled entirely through the GitHub UI.

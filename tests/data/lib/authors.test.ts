@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { getAuthorBookIds, getAuthorId, getBookAuthor, getBookAuthors } from '@/lib/authors';
+import { translate } from '@/other/i18n';
 import { compareFirstLines } from '@/scripts/compareHelpers';
 import { getBookIds, getBooksMap, readBookFile, readJson, ROOT } from '@/tests/helpers/books';
 
@@ -131,6 +132,17 @@ describe.each(WITH_PAGES)('getBookAuthors of %s', (bookId) => {
     }
 
     expect(getBookAuthor(bookId, 'no-such-author')).toBeUndefined();
+  });
+
+  it('gives the songs without an author under the id "unknown", apart from the authors', () => {
+    const noAuthor = readBookFile<TGroup[]>(bookId, 'authors.json').find((group) => !group.name);
+
+    expect(authors.map((author) => author.id)).not.toContain('unknown');
+    expect(getBookAuthor(bookId, 'unknown')).toEqual({
+      id: 'unknown',
+      items: noAuthor?.items ?? [],
+      name: translate(bookId, 'AUTHORS_PAGE.UNKNOWN_AUTHOR')
+    });
   });
 });
 

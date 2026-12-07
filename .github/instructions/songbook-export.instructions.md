@@ -109,7 +109,7 @@ Changing heading levels, class names, `data-*` attributes, or section ids breaks
 
 Both the TOC and the first-lines section go through `renderIndex(opts)` in `lib/export.ts` (parameterized by `className`, `getTitle`, `showGroupNames`, `headingKey`). Keep them unified — divergence has to be expressed as new params, not two functions.
 
-- `item.has.translation` (from the transformed contents / a-z JSON) drives `data-translated` on both `.toc-item` and `.first-line`. Do **not** re-derive by loading each song — the JSON already carries it.
+- `item.has?.translation === false` (from the transformed contents / a-z JSON; the `has` key is written only for an item without a translation) drives `data-translated` on both `.toc-item` and `.first-line`. Do **not** re-derive by loading each song — the JSON already carries it.
 - The extra `page` class on page-item entries comes from the handler's `indexEntryClass` (`lib/content/page/index.ts`) — it pairs with the `.song.page` section class so `withPages` drops both together.
 - In the a-z file, `title` and `aliasName` are swapped compared to the contents file (see `scripts/createAZ.js`). First-line entries fall back `item.title || item.aliasName` accordingly.
 

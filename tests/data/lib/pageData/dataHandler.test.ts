@@ -43,7 +43,7 @@ describe('defineDataHandler', () => {
     ]);
   });
 
-  it('lists the files of the authors folder: a file per author, only for books with author pages', () => {
+  it('lists the files of the authors folder: a file per author and the songs without one, only for books with author pages', () => {
     const params = defineDataHandler('authors').generateStaticParams();
     const bookIds = getBookIds().filter((bookId) => getAuthorIds(bookId).length > 0);
 
@@ -53,7 +53,9 @@ describe('defineDataHandler', () => {
     for (const bookId of bookIds) {
       const files = params.filter((param) => param.bookId === bookId).map(({ file }) => file);
 
-      expect(files.sort(), bookId).toEqual(getAuthorIds(bookId).map((authorId) => `${authorId}.json`).sort());
+      expect(files.sort(), bookId).toEqual(
+        [...getAuthorIds(bookId), 'unknown'].map((authorId) => `${authorId}.json`).sort()
+      );
     }
   });
 

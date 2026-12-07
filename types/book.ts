@@ -20,6 +20,40 @@ export type TBookDescription = {
   title_full_short?: string;
 };
 
+/**
+ * Settings only the build reads (`lib/`, `scripts/`): the audio filter, the
+ * canonical book, the locale of `og:locale`, the render settings of other
+ * outputs of a songbook package. They are not in page data.
+ */
+export const BUILD_ONLY_BOOK_KEYS = ['audio', 'canonical_to', 'locale', 'render'] as const;
+
+/** A book as page data has it: without the settings only the build reads. */
+export type TPageBook = Omit<TBookDescription, (typeof BUILD_ONLY_BOOK_KEYS)[number]>;
+
+/**/
+export type TPageBooksMap = Record<string, TPageBook>;
+
+/**
+ * What a page reads of a book. Page data is downloaded by every reader, so a
+ * route puts in only these settings (`pickBook` in `lib/books.ts`); the
+ * songbook lists (`booksMap`) keep a whole `TPageBook`.
+ */
+export const BOOK_KEYS = {
+  /** Audio pages: the header and the name of the book in the JSON-LD. */
+  AUDIO: ['slug', 'subtitle', 'title', 'title_full_short'],
+  /** The header of a page (`BookDescription`). */
+  HEAD: ['slug', 'subtitle', 'title'],
+  /** Contents and a-z: the header, the shortcuts and the link to the authors. */
+  INDEX: ['no_authors_page', 'shortcuts', 'slug', 'subtitle', 'title'],
+  /** A song or a markdown page: the name of the book. */
+  ITEM: ['title'],
+  /** A book in the list of the books that have a song ("other translations"). */
+  VARIANT: ['hidden', 'is_legacy', 'slug', 'subtitle', 'title']
+} as const satisfies Record<string, ReadonlyArray<keyof TBookDescription>>;
+
+/**/
+export type TBookOf<K extends keyof typeof BOOK_KEYS> = Pick<TBookDescription, (typeof BOOK_KEYS)[K][number]>;
+
 /** Extra index-page link to a content item. */
 export type TShortcut = {
   icon: 'clock';

@@ -31,7 +31,7 @@ useGlobalHotkeys (hook)  ──► navigate(...)                // client-side n
 | `c` | Navigate to `/{bookId}/contents` |
 | `i` | Navigate to `/{bookId}/a-z` |
 | `s` | Navigate to `/{bookId}/search` |
-| `Shift+A` | On authors page → `kirtan:toggleUnknownAuthors`; otherwise → `/{bookId}/authors` with the unknown-authors block shown (via `sessionStorage` flag). A book with `no_authors_page` has no such page: the hotkey ends on the 404 there |
+| `Shift+A` | → `/{bookId}/authors/unknown/`, the page of the songs without an author (`getUnknownAuthorPath`); pressed on that page → `/{bookId}/authors/`. A book with `no_authors_page` has neither page, so the key ends on the 404 there |
 | `l` | On song page → `kirtan:toggleOtherTranslations`; otherwise → `/{bookId}` |
 | `1` `2` `3` | Dispatch `kirtan:setMode` with `{ mode }` payload |
 | `4` `5` `6` | Dispatch `kirtan:setWbwMode` with `{ wbwMode }` payload (hide / inline / classical) |
@@ -92,7 +92,6 @@ All events use the `kirtan:` prefix. Use **camelCase** after the colon. Existing
 - `kirtan:setWbwMode` (carries `detail: { wbwMode: TWbwMode }`)
 - `kirtan:toggleOtherTranslations` (no payload)
 - `kirtan:prevSong` / `kirtan:nextSong` (no payload)
-- `kirtan:toggleUnknownAuthors` (no payload; consumed by `components/authors/UnknownAuthors.tsx`)
 
 When adding a new event:
 1. Declare the constant inline in the `switch` case in `useGlobalHotkeys.ts`

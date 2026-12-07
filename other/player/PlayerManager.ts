@@ -48,6 +48,14 @@ class PlayerManager {
     return this.queue.find((c) => c.key === key && !this.controllers.has(c)) ?? create();
   }
 
+  /** The player with this key that has a widget on the page shown, if any. */
+  find(key: string): PlayerController | null {
+    for (const c of this.controllers) {
+      if (c.key === key) return c;
+    }
+    return null;
+  }
+
   register(controller: PlayerController): void {
     this.controllers.add(controller);
     this.queueEmit();

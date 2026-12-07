@@ -251,8 +251,22 @@ test('Shift+A in a book without author pages ends on the 404 page', async ({ pag
 
   await page.keyboard.press('Shift+A');
 
-  await expect(page).toHaveURL(`/${bookId}/authors/`);
+  await expect(page).toHaveURL(`/${bookId}/authors/unknown/`);
   await expect(page.locator('.NotFoundPage__list a').first()).toBeVisible();
+});
+
+test('Shift+A opens the songs without an author, and goes back to all authors from there', async ({ page }) => {
+  const bookId = getBookIds().find((id) => getBookPages(id).some((candidate) => candidate.kind === 'authors'));
+
+  await page.goto(`/${bookId}/contents/`);
+  await waitForApp(page);
+
+  await page.keyboard.press('Shift+A');
+  await expect(page).toHaveURL(`/${bookId}/authors/unknown/`);
+  await expect(page.locator('.AuthorSongs')).toBeAttached();
+
+  await page.keyboard.press('Shift+A');
+  await expect(page).toHaveURL(`/${bookId}/authors/`);
 });
 
 test('h opens and closes the list of keys', async ({ page }) => {

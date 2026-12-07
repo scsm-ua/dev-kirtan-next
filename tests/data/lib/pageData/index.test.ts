@@ -39,8 +39,10 @@ describe.each(getBookIds())('routes of %s', (bookId) => {
     ]);
   });
 
-  it('lists a page per author, apart from the all-authors page', () => {
-    const expected = getAuthorIds(bookId).map((authorId): TRoute => ({ kind: 'author', bookId, authorId }));
+  it('lists a page per author and the page of the songs without one, apart from the all-authors page', () => {
+    // Only a book with author pages has the page of the songs without an author: the id `unknown`.
+    const ids = getAuthorIds(bookId).length ? [...getAuthorIds(bookId), 'unknown'] : [];
+    const expected = ids.map((authorId): TRoute => ({ kind: 'author', bookId, authorId }));
 
     expect([...listRoutes(bookId, 'authors')].sort(byUrl)).toEqual(expected.sort(byUrl));
   });

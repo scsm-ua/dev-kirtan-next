@@ -14,13 +14,15 @@ type Props = {
   disabled?: boolean;
   onClick: (e: MouseEvent<HTMLButtonElement>) => void;
   status: TPlayerStatus;
+  /** `outline`: a gray contour instead of the filled circle (rows of the song lists). */
+  variant?: 'outline';
 };
 
 /**/
-function PlayToggle({ bookId = '', className, disabled, onClick, status }: Props) {
+function PlayToggle({ bookId = '', className, disabled, onClick, status, variant }: Props) {
   const busy = status === 'playing' || status === 'loading';
 
-  const cls = classNames('PlayToggle', className, {
+  const cls = classNames('PlayToggle', className, variant && `PlayToggle--${variant}`, {
     'PlayToggle--playing': status === 'playing',
     'PlayToggle--loading': status === 'loading',
     'PlayToggle--error': status === 'error'

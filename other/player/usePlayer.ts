@@ -1,5 +1,5 @@
 'use client';
-import { RefObject, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { RefObject, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { PagePathContext } from '@/other/router/pagePath';
 import { PlayerController } from '@/other/player/PlayerController';
@@ -9,6 +9,8 @@ import type { TPlayerSnapshot, TPlayerSource, TPlayerTrackInfo } from '@/types/p
 /**/
 const noopSubscribe = () => () => {};
 const getIdle = (): TPlayerSnapshot | null => null;
+const getNoPlayer = (): PlayerController | null => null;
+const IDLE: TPlayerSnapshot = { status: 'idle', position: 0, duration: null };
 
 /**/
 export function useControllerSnapshot(controller: PlayerController | null): TPlayerSnapshot | null {
@@ -75,4 +77,24 @@ export function usePlayer(
   }, [controller, title, subtitle]);
 
   return { controller: shown, snapshot, isActive };
+}
+
+/**
+ * For a second row of a recording on one page (a song listed twice): the row has
+ * no player of its own. It shows the playing track when that is this recording,
+ * and its button toggles it, or else starts the player of the first row. So a
+ * page has one player per URL and the playlist has the recording once.
+ */
+export function usePlayerAlias(url: string) {
+  const originPath = useContext(PagePathContext) ?? '';
+  const getPlaying = useCallback(() => {
+    const { active } = playerManager.getSnapshot();
+    return active?.source.url === url ? active : null;
+  }, [url]);
+  const playing = useSyncExternalStore(playerManager.subscribe, getPlaying, getNoPlayer);
+  const snapshot = useControllerSnapshot(playing) ?? IDLE;
+
+  const toggle = () => (playing ?? playerManager.find(`${originPath}|${url}`))?.toggle();
+
+  return { snapshot, isActive: !!playing, toggle };
 }

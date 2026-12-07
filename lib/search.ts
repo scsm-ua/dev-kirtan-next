@@ -1,4 +1,4 @@
-import { getContentsByBookId } from '@/lib/contents';
+import { getContentsByBookId, getItemPages } from '@/lib/contents';
 import { getSongPathWithPage } from '@/other/paths';
 import type { TContentGroup, TContentItem } from '@/types/common';
 import type { TPage } from '@/types/search';
@@ -11,7 +11,7 @@ export function getPagesList(bookId: string): Array<TPage> {
 
   getContentsByBookId(bookId).forEach((group: TContentGroup) =>
     group.items.forEach((item: TContentItem) =>
-      item.pages.forEach((page: string) =>
+      getItemPages(item).forEach((page: string) =>
         pagesMap.set(page, {
           page: page + '',
           path: getSongPathWithPage(bookId, item, page),

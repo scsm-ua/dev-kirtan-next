@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it, vi } from 'vitest';
 
 import { getAnalyzeData } from '@/lib/analyze';
+import { getItemPages } from '@/lib/contents';
 import { compareFirstLines } from '@/scripts/compareHelpers';
 import { getBookIds, getBooksMap, getItems } from '@/tests/helpers/books';
 
@@ -39,9 +40,9 @@ describe.each(getBookIds())('getAnalyzeData for %s', (currentBookId) => {
 
         if (!item) return cell ? [`${row.slug}: a cell for ${bookId}`] : [];
         if (!cell) return [`${row.slug}: no cell for ${bookId}`];
-        if (cell.translated !== item.has.translation) return [`${row.slug}: translated flag in ${bookId}`];
+        if (cell.translated !== (item.has?.translation !== false)) return [`${row.slug}: translated flag in ${bookId}`];
 
-        return cell.page !== (item.pages.length ? item.pages.join(', ') : undefined)
+        return cell.page !== (getItemPages(item).join(', ') || undefined)
           ? [`${row.slug}: page "${cell.page}" in ${bookId}`]
           : [];
       })

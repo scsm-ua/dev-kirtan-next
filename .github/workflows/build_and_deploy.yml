@@ -8,6 +8,10 @@ env:
 jobs:
     build-and-deploy:
         runs-on: ubuntu-latest
+        # The deploy step pushes to gh-pages with the workflow's own GITHUB_TOKEN
+        # (created per run, never expires, no secret to set up).
+        permissions:
+            contents: write
         steps:
             - name: Checkout 🛎️
               uses: actions/checkout@v4
@@ -64,7 +68,7 @@ jobs:
             - name: Deploy 🚀
               uses: JamesIves/github-pages-deploy-action@v4
               with:
-                  token: ${{ secrets.GH_TOKEN }}
+                  token: ${{ github.token }}
                   BRANCH: gh-pages # The branch the action should deploy to
                   FOLDER: ./out # The folder the action should deploy
                   CLEAN: true # Automatically remove deleted files from the deploy branch

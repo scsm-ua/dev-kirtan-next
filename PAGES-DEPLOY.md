@@ -18,22 +18,11 @@ The build reads runtime config from `NEXT_PUBLIC_*` environment variables. In CI
 | `NEXT_PUBLIC_SEARCH_ACCOUNT_ID` | Search provider account ID |
 | `NEXT_PUBLIC_SEARCH_API_KEY` | Search provider API key |
 
-### GH_TOKEN
+### Deploy token
 
-Setup `secrets.GH_TOKEN` — used by `JamesIves/github-pages-deploy-action@v4` to push the built site to the `gh-pages` branch.
+No token to set up. `JamesIves/github-pages-deploy-action@v4` pushes the built site to the `gh-pages` branch with the workflow's built-in `GITHUB_TOKEN`, which GitHub creates for each run and which does not expire. The job grants it `contents: write` in `.github/workflows/build_and_deploy.yml`.
 
-`User icon` > `Settings` > `Developer Settings` > `Personal Access Tokens` > `Fine-grained tokens` > `Generate new token`.
-
-**Resource owner**: `current repository`.
-
-**Repository access**: `Only select repositories` = `current repository`.
-
-**Permissions**: `Repository permissions` > `Contents` = `Read and write`.
-
-Then add it under `Repository` > `Settings` > `Secrets and variables` > `Actions` > `Secrets` > `New repository secret`:
-
-- Name: `GH_TOKEN`
-- Value: the generated token.
+If the deploy step fails with a 403, check `Repository` > `Settings` > `Actions` > `General` > `Workflow permissions`: an organization policy can cap the token at read-only.
 
 ### Pages setup
 

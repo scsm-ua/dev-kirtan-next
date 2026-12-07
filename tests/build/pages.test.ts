@@ -24,8 +24,13 @@ import {
 
 import type { TPageData } from '@/types/pageData';
 
-/** Pages that only lead to other pages: `noindex, follow`, no language versions and no JSON-LD. */
-const NAVIGATION_KINDS: Array<TPageData['kind']> = ['other'];
+/**
+ * Pages that are not for search engines: `noindex, follow`, no language versions and no JSON-LD.
+ * `other` only leads to other pages; the author page with the id `unknown` is the hidden page
+ * of the songs without an author.
+ */
+const isNavigationPage = (page: TPageData) =>
+  page.kind === 'other' || (page.kind === 'author' && page.route.authorId === 'unknown');
 
 /**
  * The static HTML of every app page, as crawlers and first visits get it:
@@ -183,7 +188,8 @@ describe.each(getBookIds())('HTML pages of %s', (bookId) => {
 
   it('describe an author page in at most 155 characters, with the name of the author and the number of songs', () => {
     checkPages(({ page, description }) => {
-      if (page.kind !== 'author') return false;
+      // The hidden page of the songs without an author has the text of the all-authors page.
+      if (page.kind !== 'author' || isNavigationPage(page)) return false;
 
       const { items, name } = page.data.author;
       if (/[{}]/.test(description)) return `unfilled mark in "${description}"`;
@@ -287,7 +293,7 @@ describe.each(getBookIds())('HTML pages of %s', (bookId) => {
       IS_PRODUCTION ? `${noindex ? 'noindex' : 'index'}, follow` : 'noindex, nofollow';
 
     checkPages(({ page, robots }) => {
-      const expected = policy(!!getBooksMap()[bookId].hidden || NAVIGATION_KINDS.includes(page.kind));
+      const expected = policy(!!getBooksMap()[bookId].hidden || isNavigationPage(page));
       return robots !== expected && `robots "${robots}"`;
     });
   });
@@ -300,7 +306,7 @@ describe.each(getBookIds())('HTML pages of %s', (bookId) => {
       const expected =
         page.kind === 'song'
           ? getSongBooksByLocale(page.route.slug)[locale] === bookId
-          : isPrimary && page.kind !== 'page' && !NAVIGATION_KINDS.includes(page.kind);
+          : isPrimary && page.kind !== 'page' && !isNavigationPage(page);
       const has = Object.keys(hreflang).length > 0;
 
       return has !== expected && `hreflang ${JSON.stringify(hreflang)}`;
@@ -358,7 +364,7 @@ describe.each(getBookIds())('HTML pages of %s', (bookId) => {
 
   it('have valid JSON-LD whose references point into the same graph or to a built page', () => {
     checkPages(({ page, ldJson }) => {
-      if (page.kind === 'search' || NAVIGATION_KINDS.includes(page.kind)) return ldJson.length > 0 && 'unexpected JSON-LD';
+      if (page.kind === 'search' || isNavigationPage(page)) return ldJson.length > 0 && 'unexpected JSON-LD';
       if (!ldJson.length) return 'no JSON-LD';
 
       for (const json of ldJson as Array<{ '@context'?: string; '@graph'?: [] } | null>) {
@@ -404,7 +410,7 @@ describe('hreflang links between the books', () => {
 
         if (!report) return `${locale} → ${target}: no page`;
         if (report.canonical !== target) return `${locale} → ${target}: canonical "${report.canonical}"`;
-        if (getBooksMap()[report.page.route.bookId].hidden || NAVIGATION_KINDS.includes(report.page.kind)) return `${locale} → ${target}: noindex`;
+        if (getBooksMap()[report.page.route.bookId].hidden || isNavigationPage(report.page)) return `${locale} → ${target}: noindex`;
         if (IS_PRODUCTION && !report.robots.startsWith('index')) return `${locale} → ${target}: robots "${report.robots}"`;
         if (report.hreflang[lang] !== url) return `${locale} → ${target}: no link back`;
         if (locale !== 'x-default' && report.lang !== locale) return `${locale} → ${target}: page in "${report.lang}"`;

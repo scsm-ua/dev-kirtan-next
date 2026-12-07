@@ -2,17 +2,18 @@ import './AZ.scss';
 import '@/styles/index-page.scss';
 
 import ContentGroup from '@/components/contents/ContentGroup';
+import { getRowTracks } from '@/components/contents/getRowTracks';
 import IndexLink from '@/components/common/IndexLink/IndexLink';
 import IndexExtraLinks from '@/components/common/IndexLink/IndexExtraLinks';
 import { getSongbookPagePath, SONGBOOK_PAGE } from '@/other/paths';
 import { translate } from '@/other/i18n';
 import { TShortcut } from '@/types/book';
-import { TContentGroup } from '@/types/common';
+import type { TListGroup } from '@/types/common';
 
 /**/
 type Props = {
   bookId: string;
-  contents: Array<TContentGroup>;
+  contents: Array<TListGroup>;
   hasAudio: boolean;
   /** The book has the all-authors page (no `no_authors_page` setting). */
   hasAuthors: boolean;
@@ -24,6 +25,7 @@ type Props = {
  */
 function AZ({ bookId, contents, hasAudio, hasAuthors, shortcuts }: Props) {
   const hasExtraLinks = hasAudio || shortcuts.length > 0;
+  const rowTracks = getRowTracks(contents.map((group) => group.items));
 
   return (
     <ul className="IndexPage__list">
@@ -36,8 +38,8 @@ function AZ({ bookId, contents, hasAudio, hasAuthors, shortcuts }: Props) {
 
       <IndexExtraLinks bookId={bookId} hasAudio={hasAudio} shortcuts={shortcuts} />
 
-      {contents.map((group: TContentGroup) => (
-        <ContentGroup bookId={bookId} group={group} key={group.name} />
+      {contents.map((group: TListGroup, index: number) => (
+        <ContentGroup bookId={bookId} group={group} key={group.name} rowTracks={rowTracks[index]} />
       ))}
 
       {hasAuthors && (

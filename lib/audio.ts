@@ -122,5 +122,5 @@ function getAllItems(groups: Array<TContentGroup>): Array<TContentItem> {
 
 /**/
 function isAudioSong(item: TContentItem): boolean {
-  return item.type === ITEM_TYPE.SONG && item.has?.audio && !item.title.includes('(hidden)');
+  return item.type === ITEM_TYPE.SONG && !!item.audio && !item.title.includes('(hidden)');
 }

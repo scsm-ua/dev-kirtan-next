@@ -1,5 +1,5 @@
 import { getAboutLink } from '@/lib/about';
-import { getBooksMap } from '@/lib/books';
+import { getPageBooksMap } from '@/lib/books';
 import { defineRootPage } from '@/lib/pageData/routes/rootPage';
 import { getBookListPageMeta } from '@/other/metadata/getBookListPageMeta';
 import { ROUTE_KIND } from '@/other/router/routes';
@@ -8,7 +8,7 @@ import { ROUTE_KIND } from '@/other/router/routes';
 export const bookListRoute = defineRootPage(ROUTE_KIND.BOOK_LIST, {
   data: (bookId) => ({
     about: getAboutLink(bookId) ?? undefined,
-    booksMap: getBooksMap()
+    booksMap: getPageBooksMap()
   }),
   ldKey: 'BOOK_LIST_PAGE',
   meta: getBookListPageMeta,

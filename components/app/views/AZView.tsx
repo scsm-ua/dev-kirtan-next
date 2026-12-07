@@ -3,14 +3,14 @@ import BookDescription from '@/components/common/BookDescription/BookDescription
 import Pills from '@/components/common/Pills/Pills';
 import { translate } from '@/other/i18n';
 
-import type { TContentGroup } from '@/types/common';
+import type { TListGroup } from '@/types/common';
 import type { TViewProps } from '@/components/app/views/types';
 
 /**/
 function AZView({ extras, page }: TViewProps<'a-z'>) {
   const { bookId } = page.route;
   const { book, groups, hasAudio } = page.data;
-  const items = groups.map((item: TContentGroup) => ({ title: item.name }));
+  const items = groups.map((item: TListGroup) => ({ title: item.name }));
 
   return (
     <div className="Main__container AZ">
@@ -25,7 +25,13 @@ function AZView({ extras, page }: TViewProps<'a-z'>) {
           <Pills items={items} />
         </div>
 
-        <AZ bookId={bookId} contents={groups} hasAudio={hasAudio} hasAuthors={!book.no_authors_page} shortcuts={book.shortcuts ?? []} />
+        <AZ
+          bookId={bookId}
+          contents={groups}
+          hasAudio={hasAudio}
+          hasAuthors={!book.no_authors_page}
+          shortcuts={book.shortcuts ?? []}
+        />
       </div>
 
       {extras}

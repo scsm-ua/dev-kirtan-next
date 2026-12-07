@@ -4,6 +4,8 @@ import path from 'path';
 import { getBookIdList, hasAuthorPages } from '@/lib/books';
 import { getAuthorsByBookId } from '@/lib/contents';
 import { FILES, PATH } from '@/other/constants';
+import { translate } from '@/other/i18n';
+import { UNKNOWN_AUTHOR_ID } from '@/other/paths';
 import type { TAuthor } from '@/types/common';
 
 /**
@@ -69,9 +71,24 @@ export function getBookAuthors(bookId: string): Array<TAuthor> {
   return authors;
 }
 
-/**/
+/**
+ * The author of a page. The id `unknown` gives the songs of the book without
+ * an author, as one more author: named "Unknown author" in the language of the
+ * book, with no songs when every song has an author. That one is not among
+ * `getBookAuthors`; a book without author pages does not have it either.
+ */
 export function getBookAuthor(bookId: string, authorId: string): TAuthor | undefined {
-  return getBookAuthors(bookId).find((author) => author.id === authorId);
+  if (authorId !== UNKNOWN_AUTHOR_ID) {
+    return getBookAuthors(bookId).find((author) => author.id === authorId);
+  }
+
+  if (!hasAuthorPages(bookId)) return undefined;
+
+  return {
+    id: UNKNOWN_AUTHOR_ID,
+    items: getAuthorsByBookId(bookId).find(({ name }) => !name)?.items ?? [],
+    name: translate(bookId, 'AUTHORS_PAGE.UNKNOWN_AUTHOR')
+  };
 }
 
 /** The books that have a page of this author, in site order. */

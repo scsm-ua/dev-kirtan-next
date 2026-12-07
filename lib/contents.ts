@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'path';
 
 import { FILES, PATH } from '@/other/constants';
-import type { TContentGroup, TContentItem } from '@/types/common';
+import { LIST_ITEM_KEYS } from '@/types/common';
+import type { TContentGroup, TContentItem, TListGroup, TListItem } from '@/types/common';
 
 /**/
 export function getAuthorsByBookId(bookId: string): Array<TContentGroup> {
@@ -67,4 +68,31 @@ function readListData(p: string): Array<TContentGroup> {
     cache.set(p, data);
   }
   return data;
+}
+
+/**
+ * Every page of the paper songbook the item is on. The book files have
+ * `pages` only for an item on several pages; else it is `page` alone, or
+ * nothing in a book without page numbers.
+ */
+export function getItemPages(item: TContentItem): Array<string> {
+  if (item.pages?.length) return item.pages;
+
+  return item.page ? [item.page] : [];
+}
+
+/**
+ * Groups for the page data of a song list: every item with only what its row
+ * reads (`LIST_ITEM_KEYS`), and no key for what the item does not have.
+ */
+export function toListGroups(groups: Array<TContentGroup>): Array<TListGroup> {
+  return groups.map((group) => ({
+    ...group,
+    items: group.items.map(
+      (item) =>
+        Object.fromEntries(
+          LIST_ITEM_KEYS.filter((key) => item[key] !== undefined).map((key) => [key, item[key]])
+        ) as TListItem
+    )
+  }));
 }

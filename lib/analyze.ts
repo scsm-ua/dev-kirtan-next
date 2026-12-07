@@ -1,5 +1,5 @@
 import { getBooksMap } from '@/lib/books';
-import { getContentsByBookId } from '@/lib/contents';
+import { getContentsByBookId, getItemPages } from '@/lib/contents';
 import { compareBooks, compareFirstLines } from '@/scripts/compareHelpers';
 import { ITEM_TYPE } from '@/types/common';
 import type { TContentGroup, TContentItem } from '@/types/common';
@@ -34,10 +34,7 @@ export type TAnalyzeData = {
  * song carries no page (e.g. page-less songbooks).
  */
 function formatPage(item: TContentItem): string | undefined {
-  if (Array.isArray(item.pages) && item.pages.length > 0) {
-    return item.pages.join(', ');
-  }
-  return item.page || undefined;
+  return getItemPages(item).join(', ') || undefined;
 }
 
 /**
@@ -72,7 +69,7 @@ export function getAnalyzeData(currentBookId: string): TAnalyzeData {
         }
         row.cells[bookId] = {
           page: formatPage(item),
-          translated: Boolean(item.has?.translation)
+          translated: item.has?.translation !== false
         };
       }
     }

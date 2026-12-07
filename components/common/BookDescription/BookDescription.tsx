@@ -1,11 +1,11 @@
 'use client';
 import './BookDescription.scss';
 import BookThumbnail from '@/components/common/BookThumnail/BookThumbnail';
-import type { TBookDescription } from '@/types/book';
+import type { TBookOf } from '@/types/book';
 
 /**/
 type Props = {
-  bookDescription: TBookDescription;
+  bookDescription: TBookOf<'HEAD'>;
 };
 
 /**

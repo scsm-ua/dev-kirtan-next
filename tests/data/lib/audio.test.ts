@@ -18,7 +18,7 @@ afterAll(() => vi.unstubAllEnvs());
 function getRecordings(bookId: string) {
   const slugs = new Set(
     getItems(bookId)
-      .filter((item) => item.type === 'song' && item.has.audio && !item.title.includes('(hidden)'))
+      .filter((item) => item.type === 'song' && !!item.audio && !item.title.includes('(hidden)'))
       .map((item) => item.id)
   );
 
@@ -72,5 +72,16 @@ describe.each(getBookIds())('audio of %s', (bookId) => {
 
     expect(hasSinger(bookId, 'no-such-singer')).toBe(false);
     expect(getSingerTracks(bookId, 'no-such-singer')).toEqual([]);
+  });
+
+  it('has on every item the first recording of its song, for the play button of a list row', () => {
+    const wrong = getItems(bookId).filter((item) => {
+      const [audio] = (item.type === 'song' && readSong(bookId, item.id).resources?.audio) || [];
+      const expected = audio && { singer: audio.title, url: audio.embed_url };
+
+      return JSON.stringify(item.audio) !== JSON.stringify(expected);
+    });
+
+    expect(wrong.map((item) => item.id)).toEqual([]);
   });
 });

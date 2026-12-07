@@ -284,6 +284,17 @@ describe('PlayerManager', () => {
       expect(create).not.toHaveBeenCalled();
     });
 
+    it('finds the player of the shown page by its key, not a kept one', () => {
+      const [a, b] = mountPlayers(['a', 'b']);
+
+      expect(playerManager.find(b.key)).toBe(b);
+      expect(playerManager.find('unknown-key')).toBeNull();
+
+      a.play();
+      leavePage();
+      expect(playerManager.find(a.key)).toBeNull();
+    });
+
     it('creates a new player for a widget that has none kept', () => {
       const [a] = mountPlayers(['a']);
       a.play();

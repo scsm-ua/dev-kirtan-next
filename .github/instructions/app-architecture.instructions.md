@@ -34,6 +34,8 @@ Because all three come from `loadPageData`, the first render and a client naviga
 
 `loadPageData` is **React-free** and does all server-only work: filesystem reads, markdown → HTML, metadata, audio scans. Views receive plain serializable data only.
 
+Page data is downloaded by every reader, so it carries only what a view reads. A route puts into `book` only the settings its page reads: `pickBook(book, BOOK_KEYS.<NAME>)` (`lib/books.ts`; the lists are in `types/book.ts`, the type is `TBookOf<'<NAME>'>`). `HEAD` is the page header (search, authors, author), `INDEX` adds the shortcuts and the link to the authors (contents, a-z), `AUDIO` adds the short full title, `ITEM` is the title alone (song, markdown page), `VARIANT` is a book of `descriptions` of a song page (the "other translations" block). A view that starts to read one more setting needs it added to its list. Only the songbook lists (`booksMap` of the book list and `other`) keep a whole book, as `TPageBook`: `getPageBooksMap` drops the settings only the build reads (`BUILD_ONLY_BOOK_KEYS`: `audio`, `canonical_to`, `locale`, `render`). Build code reads the full book with `getBooksMap()`.
+
 ## Page data contract — `types/pageData.ts`
 
 ```ts

@@ -1,14 +1,13 @@
-import { getAuthorId } from '@/lib/authors';
-import { hasAuthorPages } from '@/lib/books';
-import { getAuthorsByBookId } from '@/lib/contents';
-import { translate } from '@/other/i18n';
+import { getBookAuthors } from '@/lib/authors';
+import { hasAuthorPages, pickBook } from '@/lib/books';
 import { getAuthorsPageMeta } from '@/other/metadata/getAuthorsPageMeta';
 import LdJson from '@/other/metadata/LdJson';
 import { SONGBOOK_PAGE } from '@/other/paths';
 import { ROUTE_KIND } from '@/other/router/routes';
+import { BOOK_KEYS } from '@/types/book';
 
 import type { TServerRoute } from '@/lib/pageData/routes/types';
-import type { TContentGroup, TContentItem } from '@/types/common';
+import type { TAuthorRow } from '@/types/pageData';
 
 /**
  * Authors: `/<bookId>/authors/`. Only a book with author pages has it: the
@@ -23,7 +22,7 @@ export const authorsRoute: TServerRoute<'authors'> = {
   async load({ bookId }, book) {
     if (!hasAuthorPages(bookId)) return null;
 
-    return { data: { book, ...getAuthorsData(bookId) }, kind: ROUTE_KIND.AUTHORS };
+    return { data: { book: pickBook(book, BOOK_KEYS.HEAD), ...getAuthorsData(bookId) }, kind: ROUTE_KIND.AUTHORS };
   },
 
   meta: ({ bookId }) => getAuthorsPageMeta({ params: Promise.resolve({ bookId }) }),
@@ -32,44 +31,14 @@ export const authorsRoute: TServerRoute<'authors'> = {
 };
 
 /**
- * Authors page groups. Songs show by first line (the title stays as a tooltip);
- * songs without an author go into a separate `unknown` group. A group whose
- * author has a page (`lib/authors.ts`) carries the id of that author.
+ * The rows of the all-authors page: the authors that have a page
+ * (`lib/authors.ts`), in the order of the book, each with the number of its
+ * songs. No songs: they are in the data of the page of the author. The songs
+ * without an author are not here: they are on the author page with the id
+ * `unknown` (`getBookAuthor`).
  */
-export function getAuthorsData(bookId: string): {
-  groups: Array<TContentGroup>;
-  unknown?: TContentGroup;
-} {
-  const contents = getAuthorsByBookId(bookId);
-  const noAuthor = contents.find((g: TContentGroup) => !g.name && g.items.length > 0);
-
+export function getAuthorsData(bookId: string): { authors: Array<TAuthorRow> } {
   return {
-    groups: contents
-      .filter((g: TContentGroup) => g.name)
-      .map(byFirstLine)
-      .map((g: TContentGroup) => withAuthorId(bookId, g)),
-    unknown: noAuthor
-      ? byFirstLine({
-          items: noAuthor.items,
-          name: translate(bookId, 'AUTHORS_PAGE.UNKNOWN_AUTHOR')
-        })
-      : undefined
+    authors: getBookAuthors(bookId).map(({ id, items, name }) => ({ count: items.length, id, name }))
   };
-}
-
-/** No `authorId` key at all for an author without a page: page data is plain JSON. */
-function withAuthorId(bookId: string, group: TContentGroup): TContentGroup {
-  const authorId = getAuthorId(bookId, group.name);
-
-  return authorId ? { ...group, authorId } : group;
-}
-
-/** Order comes pre-sorted from authors.json. */
-function byFirstLine(group: TContentGroup): TContentGroup {
-  const items = group.items.map((item: TContentItem) => ({
-    ...item,
-    title: item.aliasName || item.title,
-    aliasName: item.title
-  }));
-  return { ...group, items };
 }

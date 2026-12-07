@@ -1,4 +1,4 @@
-import { getBooksMap } from '@/lib/books';
+import { getBooksMap, getPageBook } from '@/lib/books';
 import { SERVER_ROUTES } from '@/lib/pageData/routes';
 import { getBuildId } from '@/other/router/buildId';
 
@@ -24,7 +24,8 @@ export async function loadPageData<K extends TRouteKind>(
   if (!book) return null;
 
   const serverRoute = SERVER_ROUTES[route.kind] as unknown as TServerRoute<K>;
-  const loaded = await serverRoute.load(route, book);
+  // The routes put the book into the page data: they get it without the build-only settings.
+  const loaded = await serverRoute.load(route, getPageBook(book));
   if (!loaded) return null;
 
   const { data, kind, meta = await serverRoute.meta(route) } = loaded;

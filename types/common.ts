@@ -8,7 +8,6 @@ export type TPill = {
 
 /**/
 export type TContentGroup = {
-  authorId?: string;  // Only on the authors page: the author of the group has a page of their own.
   items: Array<TContentItem>;
   name?: string;
 };
@@ -36,6 +35,28 @@ export const ITEM_TYPE = {
   PAGE: 'page'
 } as const satisfies Record<string, TItemType>;
 
+/** The first recording of a song: what the play button of a list row starts. */
+export type TItemAudio = {
+  singer: string;  // Singer name in the language of the book.
+  url: string;
+};
+
+/** What a row of a song list reads of an item (`LIST_ITEM_KEYS`). */
+export const LIST_ITEM_KEYS = ['audio', 'has', 'id', 'page', 'pages', 'title'] as const;
+
+/**
+ * A row of the contents or of the a-z list in page data: only what the row
+ * shows and links to. `title` is the name the list shows (the first line in
+ * a-z). No first line / title pair, author or type: the lists do not read them.
+ */
+export type TListItem = Pick<TContentItem, (typeof LIST_ITEM_KEYS)[number]>;
+
+/**/
+export type TListGroup = {
+  items: Array<TListItem>;
+  name?: string;
+};
+
 /**/
 export type TContentItem = {
   aliasName: string;    // The first line of the first verse.
@@ -43,13 +64,11 @@ export type TContentItem = {
   // author?: string;      // not used at the moment
   id: string;           // Slug of the song.
   page: string;
-  pages: Array<string>; // Contains more than one item if page has duplicates.
+  pages?: Array<string>; // Only for an item on several pages; else `page` is the only one (`getItemPages`).
   title: string;        // Human-readable title.
   type: TItemType;      // Item kind, derived from its source folder.
-  has: {
-    audio: boolean;
-    translation: boolean;
-  }
+  audio?: TItemAudio;   // No key for an item without audio.
+  has?: { translation: false };  // Only on an item without a translation; check `has?.translation === false`.
 };
 /**
  * What the user wants to see in the song body:

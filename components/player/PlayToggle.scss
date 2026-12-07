@@ -49,6 +49,44 @@
     background: var(--gray);
     cursor: default;
   }
+
+  // Quiet look for a button in every row of a list: a contour, filled only while it plays.
+  &--outline {
+    border: 1px solid var(--gray);
+    color: var(--dark-gray);
+    background: transparent;
+
+    &:hover {
+      color: var(--dark-gray);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: var(--accent-color);
+        color: var(--accent-color);
+      }
+    }
+
+    &.PlayToggle--playing,
+    &.PlayToggle--playing:hover {
+      border-color: var(--accent-color);
+      color: var(--brown);
+      background: var(--accent-color);
+    }
+
+    &.PlayToggle--error {
+      border-color: #b3261e;
+      color: #b3261e;
+      background: transparent;
+    }
+
+    &:disabled,
+    &:disabled:hover {
+      border-color: var(--gray);
+      color: var(--gray);
+      background: transparent;
+    }
+  }
 }
 
 @keyframes PlayToggle-spin {
